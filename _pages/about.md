@@ -61,7 +61,8 @@ My research is driven by a genuine intellectual curiosity to understand the unde
 
 - RL post-training on continuous-space generative models (such as diffusion model)
 - Unified AR-based understanding & reasoning and Diffusion-based Generation, with the RL-post-training paradigm of such systems
-- Long-horizon agents. Such as coding agent, agentic VLA and agentic Video Generation, with the RL paradigm for both un-unified and unified paradigm of generation and understanding.
+- Long-horizon agents. Such as coding agent, agentic VLA and agentic Video Generation.
+- Agentic Unified Model, as world models for Physical AI.
 
 I love intellectual games in my spare time: I am a 17-years chess player as *National Chess Athlete* in China, and have won the 1-st prize in Chinese Mathematics Olympiad (CMO)-1st round by 1.5-year's part-time self-training. For academic discussion and collaboration, please don't hesitate to reach out to me via email!
  
