@@ -12,8 +12,7 @@ lang: en
 bilingual: true
 draft: false
 math: true
-acknowledgement: "I thank my collaborators at Kling AI for their contributions to this work."
-acknowledgement_zh: "感谢 Kling AI 的合作者们对这项工作的贡献。"
+byline_suffix: " and his collaborators at Kling AI"
 license_url: https://creativecommons.org/licenses/by/4.0/
 authors:
 - name: Zhenglin Wan
