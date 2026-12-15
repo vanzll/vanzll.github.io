@@ -12,6 +12,9 @@ lang: en
 bilingual: true
 draft: false
 math: true
+acknowledgement: "I thank my collaborators at Kling AI for their contributions to this work."
+acknowledgement_zh: "感谢 Kling AI 的合作者们对这项工作的贡献。"
+license_url: https://creativecommons.org/licenses/by/4.0/
 authors:
 - name: Zhenglin Wan
   url: "/"
@@ -26,8 +29,8 @@ toc:
   title: 理解 Forward RL
   title_en: Understanding forward RL
 - id: recipes
-  title: 先测什么？
-  title_en: What would we measure first?
+  title: 调参案例
+  title_en: Tuning case studies
 unlisted: true
 sitemap: false
 date: '2026-10-07 12:00:00 +0800'

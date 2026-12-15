@@ -1,10 +1,10 @@
 {
-  "published_at": "2026-12-15T04:44:48Z",
+  "published_at": "2026-12-15T12:27:28Z",
   "url": "https://vanzll.github.io/blog/diffusion-rl/",
   "visibility": "unlisted",
   "source_sha256": {
-    "zh": "f3884876299a85aa71d5fd0973bf34cff42c9daf9a0026a2d091b3fc54601f73",
-    "en": "3dc48c1413b29a52c79f7ab860e44ad496c6b14c56a246866f917799cf6b787f"
+    "zh": "91274ea42116db008b7aaff834268a333c622965ee8477588a2d64d7c373af0c",
+    "en": "5c446f212137ff8be94d138d36267bf4aa708f7190674e51c92353d5e421b990"
   },
   "figures": {
     "force_overview.png": "6c25503788334fd35f4ced979c23d75cb8eb08526908e5f4c7cfe2c3c40f20e2",
@@ -13,19 +13,14 @@
     "critic_advantage.png": "33c5f4bb3d7e925ae84135004a94977e441bdf540fc9b1529fb965a91be0e025",
     "gate_matrix_ocr_updated.png": "c6e41105d0efd9f2477a0e8f159e048658736f6396f13f4ef6f92ad967c6e600",
     "reverse_learning_compact.png": "7305446eea755868aab7cb3c393c53fed74e4fc513e36accb2d8076255a53141",
-    "nft_branch_center_geometry.png": "5b3bde46e94cef316be5bd2416fe00507df95d4be84a3fc886d70fb53c86a6b8",
-    "nft_arxiv_restoration.png": "88d38b625b50784973d25aceef85e5752fac1e009ad8e3e73ce2d35c915e2d49",
-    "nft_second_update_geometry.png": "ae4dc2f052dfd440b27246c8d807b7d7207fdec4b71280869450b8c72f6a2ed0",
-    "repulsion_geometry.png": "795ed26eeec276de263a68725e30dd20e4b0a5434f45f484cd00a0b0e41a5c97",
-    "force_stability_nft.png": "3ff655d57abb08ee1962e77e9e0c14cad4e129fd12f8cd7d9914e97941d4f654",
-    "restoration_three_metrics.png": "39ed7ff353efa4c692744af6c3c36527febd75a90ee066e1e7203a98a1ca7e11",
-    "art_nft_force_comparison.png": "7065ae12866c3f00936841d620d5184e248d0bb3f18bfb02844ff2d4848a7ab9",
-    "art_longrun_restoration.png": "850f3d2764985f5eaeeca74bf87f705a20d8e8a892f11dd57bb88b330725212d",
-    "flow_mapping_course.png": "063d83266882e4f2ba4a74ba80211a8d2328a479d8bb99b6bb7bf16164c4874c",
-    "mirror_dynamics_compact.png": "feeaaf4f81e198a26acf1d98582014c787f9545af209626539ac9fdc2bb68768",
-    "force_competition_compact.png": "324c818912d0db7bed5162ff26df02184a53605a7beff07c82432788521b5cc2",
-    "clean_reflow.png": "3c9874c71806e9651366e2dd57ef2b652d747da9b28f1f22ae54dc44dce5cafa",
-    "hunyuan_art_flash_comparison.png": "c986b402455a5cf27cf5ad77646c471cd3b6abb78350b75a7eca0460818671d1",
-    "mini_h3_flash_rewards.png": "ce080492b8fb9ef934dd616c8cd8f67f28dec21cc0181a82ee0b28a4716e85b9"
+    "insight-1215-fig4.png": "1c6f8ee81870a8f66dced3cf97b6714078d38b7a8260a235fa41609071c0eaec",
+    "insight-1215-fig5.png": "d3303d66599bcde0609f4151a563f3d55bef406b47ee4625f50ca479070e4136",
+    "insight-1215-fig11.png": "df66c678b0ac29fb2e35db98087bccbe3202f5767df9567a9a22259bc5bdc799",
+    "insight-1215-fig6.png": "f8b6b69322841f94c43940cee305d4e0634d5a13d840c53f23db6308c69f07a8",
+    "insight-1215-fig7.png": "442715bce3a3568a91a5f237687862692d1f238d3f4523a3e884810df4d360ed",
+    "insight-1215-fig8.png": "27ee56ada9ded0e326ce864a87147cf79cdb69f25e0312527044c7b25a209221",
+    "insight-1215-fig13.png": "0405f1624c8d1338102a0c84388de0616dd54af4f6e7368410b8c8be84babcfd",
+    "insight-1215-fig9.png": "831c0b6be399878bcea33646fb13b9d684b191a7654fa737e083b7f2b22b971b",
+    "insight-1215-fig12.png": "3ed272f21b4210c0df94374d80f5b836179565685473c7abaf0ddc7330a1893e"
   }
 }

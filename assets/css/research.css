@@ -187,3 +187,173 @@ button { color: inherit; }
   .article-header { margin-top: 0; }
   figure, .insight { break-inside: avoid; }
 }
+
+.article-body [data-language-panel] {
+  & .paper-equation-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+    gap: 16px;
+    margin-block: 22px;
+  }
+  & .paper-equation-pair > div {
+    min-width: 0;
+    border-top: 2px solid #99b6b4;
+    background: #f6f9f9;
+    padding: 14px;
+    font-size: 16px;
+  }
+  & .paper-equation-pair p { margin: 0; }
+  & .paper-equation-pair div.math { padding: 0; border: none; gap: 4px; }
+  & .paper-equation-pair .equation-number { flex-basis: 30px; }
+  & .paper-equation-pair div.math:last-child { margin-bottom: 0; }
+  & .paper-algorithm { border-block: 2px solid #728b94; margin-block: 28px; padding-block: 12px; }
+  & .paper-algorithm p { margin: 0 0 10px; }
+  & .paper-algorithm ol { border-block: 1px solid #d2dfe2; padding-block: 6px; margin-bottom: 12px; }
+  & .paper-algorithm p:last-child { margin: 0; font-size: 0.92em; }
+  &[lang="zh-CN"] .paper-note > summary::after { content: "展开"; }
+  &[lang="en"] .paper-note > summary::after { content: "Expand"; }
+  &[lang="zh-CN"] .paper-note[open] > summary::after { content: "收起"; }
+  &[lang="en"] .paper-note[open] > summary::after { content: "Collapse"; }
+  & .paper-recipe { border-color: #af8146; background: #fcf8ef; }
+  & .paper-research { border-color: #7b74a1; background: #f6f5fa; }
+  & .paper-research > strong { display: block; color: #62528a; margin-bottom: 8px; }
+  & > [data-box-start="takeaways"] ~ :is(blockquote, p, ol):has(~ [data-box-end="takeaways"]) {
+    background: #f0f7f6;
+    border-left: 3px solid #38867f;
+    padding: 6px 20px;
+    margin: 0;
+    line-height: 1.65;
+    &:is(blockquote) { padding-top: 16px; font-size: 1.15em; }
+    &:is(p) { padding-top: 12px; padding-bottom: 0; }
+    &:is(p) strong { color: #235a57; }
+    &:is(p) a { font-size: .88em; white-space: nowrap; }
+    &:is(ol) { padding-left: 2.8em; }
+    & li::marker { font-variant-numeric: tabular-nums; }
+    &:has(+ [data-box-end]) { padding-bottom: 16px; margin-bottom: 28px; }
+  }
+  & > [data-box-start="flash"] ~ :is(p, ol, details):has(~ [data-box-end="flash"]) {
+    margin: 0;
+    background: #fcf8ef;
+    border: none;
+    border-left: 2px solid #af8146;
+    padding: 6px 20px;
+    &:is(ol) { padding-left: 2.6em; }
+    &:has(+ [data-box-end]) { padding-bottom: 16px; margin-bottom: 22px; }
+  }
+  & > [data-box-start="flash"] + p { padding-top: 16px; margin-top: 22px; }
+  & :is(.paper-research, .paper-recipe) ol:last-child { margin-bottom: 0; }
+  & figure.insight-plot { margin-block: 24px; }
+  & figure.insight-plot figcaption { margin-top: 10px; }
+  & .paper-center-table { min-width: 340px; }
+  & .paper-center-table :is(td, th):nth-child(3) { font-weight: 600; background: #eaf4f2; }
+  & .paper-force-table :is(td, th):nth-last-child(-n+2) { background: #eaf4f2; font-weight: 600; }
+  & :is(.paper-center-table, .paper-force-table) :is(th, td):not(:first-child) { text-align: right; }
+}
+@container zh-proof (max-width: 600px) {
+  .article-body [data-language-panel] {
+    & .paper-equation-pair > div { padding: 10px 6px; font-size: 15px; }
+    & .paper-center-table :is(td, th) { padding-inline: 5px; }
+    & .paper-note > summary::after { display: none; }
+    & .paper-note { padding-inline: 10px; }
+  }
+}
+
+[data-language-panel] {
+  container: zh-proof / inline-size;
+  overflow-wrap: anywhere;
+}
+
+.article-body [data-language-panel] {
+  & figure figcaption { margin-block-start: 6px; font-size: 14px; line-height: 1.6; }
+  & figure:has(img[src$="/mini_h3_flash_rewards.png"]) { width: 100%; }
+
+  & .figure-pair.geometry-comparison {
+    max-width: 800px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 24px;
+  }
+  & .geometry-comparison > figure.figure-schematic { width: min(100%, 390px); }
+}
+
+.article-grid:has([data-language-panel]:not([hidden])) > .article-toc {
+  width: 100%;
+  margin-inline-end: 0;
+  padding-inline: 14px;
+}
+
+@container zh-proof (min-width: 640px) {
+  .article-body [data-language-panel] .figure-pair.geometry-comparison {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Single-axis control: the OCR result and the paragraphs interpreting it. */
+@container zh-proof (min-width: 680px) {
+  :where([data-language-panel] > *) { clear: both; }
+  [data-language-panel] > figure[data-figure="clean_self_reflow"]:has(+ p) {
+    float: right;
+    width: 43%;
+    margin: 0 0 20px 28px;
+
+    & + p, & + p + p { clear: none; display: flow-root; }
+  }
+}
+
+@container zh-proof (min-width: 900px) {
+  [data-language-panel] > p:has(
+    + :is([data-figure="force_overview"], [data-figure="reverse_gradients"], [data-figure="hunyuan_art_flash"])
+  ) {
+    float: left;
+    width: 32%;
+    margin: 0 0 20px;
+
+    & + figure { clear: none; width: calc(68% - 28px); margin: 0 0 24px auto; }
+  }
+
+  [data-language-panel] > figure[data-figure="mirror_dynamics"]:has(+ blockquote) {
+    float: left;
+    width: 60%;
+    margin: 0 28px 20px 0;
+
+    & + blockquote { clear: none; display: flow-root; margin: 0 0 20px; }
+  }
+
+  /* Keep four-axis NFT/ART plots large; use the margin for their reading notes. */
+  [data-language-panel] > figure:is([data-figure="art_nft_force_comparison"], [data-figure="art_longrun_restoration"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 214px;
+    align-items: start;
+    gap: 20px;
+    width: 100%;
+
+    & figcaption { grid-area: 1 / 2; margin: 0; }
+  }
+}
+/* A fitted thumbnail is not a zoom on a phone. Pan the enlarged bitmap inside
+   the native dialog; its close control stays in reach on both scroll axes. */
+@media screen {
+  body:has([data-language-panel]:not([hidden])) .figure-dialog[open] {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 54px 16px 20px;
+    overscroll-behavior: contain;
+    overflow: auto;
+
+    & .figure-dialog-image { width: clamp(1080px, 100%, 1800px); margin-inline: auto; }
+    & .figure-dialog-image:is([src$="/nft_second_update_geometry.png"], [src$="/repulsion_geometry.png"], [src$="/clean_reflow.png"]) {
+      width: clamp(600px, 100%, 900px);
+    }
+    & .figure-close {
+      position: fixed;
+      top: 8px;
+      right: 12px;
+      width: 44px;
+      height: 44px;
+      background: white;
+    }
+  }
+}
