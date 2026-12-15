@@ -1,9 +1,9 @@
 {
-  "published_at": "2026-11-05T12:22:15Z",
+  "published_at": "2026-12-15T04:44:48Z",
   "url": "https://vanzll.github.io/blog/diffusion-rl/",
   "visibility": "unlisted",
   "source_sha256": {
-    "zh": "0836e33cb712ec3aeb87b1dcd5a055a4bfaff6abbb59fe7b9fa9fc32f257e84c",
+    "zh": "f3884876299a85aa71d5fd0973bf34cff42c9daf9a0026a2d091b3fc54601f73",
     "en": "3dc48c1413b29a52c79f7ab860e44ad496c6b14c56a246866f917799cf6b787f"
   },
   "figures": {
@@ -23,6 +23,9 @@
     "art_longrun_restoration.png": "850f3d2764985f5eaeeca74bf87f705a20d8e8a892f11dd57bb88b330725212d",
     "flow_mapping_course.png": "063d83266882e4f2ba4a74ba80211a8d2328a479d8bb99b6bb7bf16164c4874c",
     "mirror_dynamics_compact.png": "feeaaf4f81e198a26acf1d98582014c787f9545af209626539ac9fdc2bb68768",
-    "force_competition_compact.png": "324c818912d0db7bed5162ff26df02184a53605a7beff07c82432788521b5cc2"
+    "force_competition_compact.png": "324c818912d0db7bed5162ff26df02184a53605a7beff07c82432788521b5cc2",
+    "clean_reflow.png": "3c9874c71806e9651366e2dd57ef2b652d747da9b28f1f22ae54dc44dce5cafa",
+    "hunyuan_art_flash_comparison.png": "c986b402455a5cf27cf5ad77646c471cd3b6abb78350b75a7eca0460818671d1",
+    "mini_h3_flash_rewards.png": "ce080492b8fb9ef934dd616c8cd8f67f28dec21cc0181a82ee0b28a4716e85b9"
   }
 }
