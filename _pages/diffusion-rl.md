@@ -32,7 +32,7 @@ toc:
   title_en: Tuning case studies
 unlisted: true
 sitemap: false
-date: '2026-10-07 12:00:00 +0800'
+date: '2026-12-15 12:00:00 +0800'
 description_en: 'From output-space forces to shared-parameter updates: understanding
   the efficiency and stability of diffusion RL.'
 image: "/assets/blog/diffusion-rl/force_overview.png"
