@@ -57,9 +57,9 @@ metadata['date'] ||= '2026-10-07 12:00:00 +0800'
 metadata['description_en'] = metadata.fetch('description')
 metadata['image'] = public_prefix + 'force_overview.png'
 metadata['bibtex'] ||= <<~BIBTEX
-  @misc{wan2026continuousgenerativepolicy,
+  @misc{wan2026scalingvisualgeneration,
     author = {Zhenglin Wan},
-    title = {Understanding Policy Optimization in Continuous-Time Generative Processes: Phenomena, Insights, and Recipes},
+    title = {#{metadata.fetch('title_en')}},
     year = {2026},
     howpublished = {Research note},
     url = {https://vanzll.github.io/blog/diffusion-rl/}

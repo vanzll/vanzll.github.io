@@ -34,9 +34,9 @@ doi: '10.5281/zenodo.25273319'
 description_en: Observations, insights, and recipes for scaling diffusion reinforcement learning.
 image: "/assets/blog/diffusion-rl/force_overview.png"
 bibtex: |
-  @misc{wan2026continuousgenerativepolicy,
+  @misc{wan2026scalingvisualgeneration,
     author = {Zhenglin Wan},
-    title = {Understanding Policy Optimization in Continuous-Time Generative Processes: Phenomena, Insights, and Recipes},
+    title = {Scaling Reinforcement Learning for Visual Generation},
     year = {2026},
     publisher = {Zenodo},
     version = {1.0},
