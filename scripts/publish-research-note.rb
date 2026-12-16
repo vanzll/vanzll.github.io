@@ -54,7 +54,7 @@ body = body.sub('<div data-language-panel="zh" lang="zh-CN">', '<div data-langua
 metadata['unlisted'] = false
 metadata['sitemap'] = true
 metadata['date'] ||= '2026-10-07 12:00:00 +0800'
-metadata['description_en'] = 'From output-space forces to shared-parameter updates: understanding the efficiency and stability of diffusion RL.'
+metadata['description_en'] = metadata.fetch('description')
 metadata['image'] = public_prefix + 'force_overview.png'
 metadata['bibtex'] ||= <<~BIBTEX
   @misc{wan2026continuousgenerativepolicy,

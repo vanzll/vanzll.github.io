@@ -23,7 +23,7 @@
   {% if page.pdf %}<meta name="citation_pdf_url" content="{{ page.pdf | absolute_url }}">{% endif %}
   {% endif %}
   <link rel="alternate" type="application/atom+xml" title="Zhenglin Wan" href="{{ '/feed.xml' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url }}?v=lang-options">
+  <link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url }}?v=blogs-title">
   {% if page.math %}
   <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | relative_url }}">
   <script defer src="{{ '/assets/vendor/katex/katex.min.js' | relative_url }}"></script>
@@ -51,7 +51,7 @@
   {{ content }}
   <footer class="research-footer">
     <a href="{{ '/' | relative_url }}">Zhenglin Wan</a>
-    <nav aria-label="Footer navigation"><a href="{{ '/blog/' | relative_url }}">Research notes</a><a href="https://github.com/vanzll">GitHub</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a></nav>
+    <nav aria-label="Footer navigation"><a href="{{ '/blog/' | relative_url }}">Blogs</a><a href="https://github.com/vanzll">GitHub</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a></nav>
   </footer>
 </body>
 </html>

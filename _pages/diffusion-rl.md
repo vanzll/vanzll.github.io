@@ -3,8 +3,7 @@ layout: research-post
 title: Scaling Reinforcement Learning for Visual Generation
 title_zh: Scaling Reinforcement Learning for Visual Generation
 title_en: Scaling Reinforcement Learning for Visual Generation
-description: 'From output-space forces to shared-parameter updates: understanding
-  the efficiency and stability of diffusion RL.'
+description: Observations, insights, and recipes for scaling diffusion reinforcement learning.
 permalink: "/blog/diffusion-rl/"
 lang: en
 bilingual: true
@@ -32,8 +31,7 @@ unlisted: false
 sitemap: true
 date: '2026-12-15 12:00:00 +0800'
 doi: '10.5281/zenodo.25273319'
-description_en: 'From output-space forces to shared-parameter updates: understanding
-  the efficiency and stability of diffusion RL.'
+description_en: Observations, insights, and recipes for scaling diffusion reinforcement learning.
 image: "/assets/blog/diffusion-rl/force_overview.png"
 bibtex: |
   @misc{wan2026continuousgenerativepolicy,

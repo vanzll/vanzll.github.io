@@ -33,6 +33,8 @@ redirect_from:
 /* Headings in Times New Roman and emphasized styling */
 .page__content h1, .page__content h2, .page__content h3 { font-family: "Times New Roman", Times, serif; font-weight: 700; color: #222; text-rendering: optimizeLegibility; }
 .page__content h1 { border-bottom: 2px solid #e5e5e5; padding-bottom: 4px; }
+.page__content .blog-title { font: 700 1.08em/1.4 Georgia, 'Iowan Old Style', serif; text-decoration: none; }
+.page__content .blog-title:hover { text-decoration: underline; }
 .page__content h2, .page__content h3 { border-left: 4px solid #2a72d4; padding-left: 10px; background: linear-gradient(to right, rgba(42,114,212,0.06), rgba(42,114,212,0)); border-radius: 4px; }
 
 .news .scroll-window,
@@ -83,13 +85,11 @@ I love intellectual games in my spare time: I am a 17-years chess player as *Nat
 
 
 <span class='anchor' id='blog'></span>
-# <i class="fas fa-pen-nib" aria-hidden="true"></i> Blog
-
-[Research notes →]({{ '/blog/' | relative_url }})
+# <i class="fas fa-pen-nib" aria-hidden="true"></i> Blogs
 
 {% assign research_posts = site.pages | concat: site.posts | where: 'layout', 'research-post' | where_exp: 'post', 'post.draft != true' | where_exp: 'post', 'post.unlisted != true' | sort: 'date' | reverse %}
 {% for post in research_posts %}
-- [{{ post.title_en | default: post.title }}]({{ post.url | relative_url }})
+- <a class="blog-title" href="{{ post.url | relative_url }}">{{ post.title_en | default: post.title | escape }}</a>
 {% else %}
 New posts coming soon.
 {% endfor %}

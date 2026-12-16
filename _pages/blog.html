@@ -1,13 +1,11 @@
 ---
 layout: research
-title: Research notes
-description: Experiments, intuitions, and practical lessons from generative models and reinforcement learning.
+title: Blogs
 permalink: /blog/
 ---
 <main id="main" class="research-index">
   <header class="index-header">
-    <h1>Research notes</h1>
-    <p>Experiments, intuitions, and practical lessons from generative models and reinforcement learning.</p>
+    <h1>Blogs</h1>
   </header>
   <section class="post-list" aria-label="Articles">
     {% assign research_posts = site.pages | concat: site.posts | where: 'layout', 'research-post' | where_exp: 'post', 'post.draft != true' | where_exp: 'post', 'post.unlisted != true' | sort: 'date' | reverse %}
