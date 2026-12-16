@@ -29,8 +29,8 @@ toc:
   title_en: Tuning case studies
 unlisted: false
 sitemap: true
-date: '2026-12-15 12:00:00 +0800'
-doi: '10.5281/zenodo.25273319'
+date: '2026-12-16 12:00:00 +0800'
+doi: '10.5281/zenodo.25287949'
 description_en: Observations, insights, and recipes for scaling diffusion reinforcement learning.
 image: "/assets/blog/diffusion-rl/force_overview.png"
 bibtex: |
@@ -39,8 +39,8 @@ bibtex: |
     title = {Scaling Reinforcement Learning for Visual Generation},
     year = {2026},
     publisher = {Zenodo},
-    version = {1.0},
-    doi = {10.5281/zenodo.25273319},
+    version = {1.1},
+    doi = {10.5281/zenodo.25287949},
     url = {https://vanzll.github.io/blog/diffusion-rl/}
   }
 ---
