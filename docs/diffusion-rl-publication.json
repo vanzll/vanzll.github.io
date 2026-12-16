@@ -1,10 +1,10 @@
 {
-  "published_at": "2026-12-15T12:27:28Z",
+  "published_at": "2026-12-16T08:44:27Z",
   "url": "https://vanzll.github.io/blog/diffusion-rl/",
   "visibility": "listed",
   "source_sha256": {
-    "zh": "91274ea42116db008b7aaff834268a333c622965ee8477588a2d64d7c373af0c",
-    "en": "5c446f212137ff8be94d138d36267bf4aa708f7190674e51c92353d5e421b990"
+    "zh": "06e70b91cf30a41d2519e2948f6fa564002e389f5cc0530c98785520d30e1990",
+    "en": "39305ea12f2fdcb105b9d49955e22b3153acbb085ed799275efc5d5df17066ea"
   },
   "figures": {
     "force_overview.png": "6c25503788334fd35f4ced979c23d75cb8eb08526908e5f4c7cfe2c3c40f20e2",
