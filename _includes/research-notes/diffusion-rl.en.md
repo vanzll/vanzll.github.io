@@ -33,17 +33,17 @@
 <li>Forward RL combines the pretraining loss with importance sampling to fit a reward-tilted endpoint distribution.</li>
 <li>This objective inevitably introduces a forward–reverse consistency force that alone can drive reward to collapse.</li>
 <li>DiffusionNFT’s two branches and reward centering help cancel this force across samples. Exact cancellation at each state is difficult because neither the consistency force nor the state-specific importance sampling normalizer is easy to estimate.</li>
-<li>Even at the same timestep and for the same prompt, the states NFT constructs by re-noising can follow a different distribution from those the model visits at inference.</li>
-<li>With the right loss, the fundamental difference between off-policy and on-policy RL in continuous space is restoration: a pull back toward the old policy.</li>
+<li>Forward RL trains on re-noised states whose distribution differs from that of the states visited at inference, creating a training–inference mismatch.</li>
+<li>With the right MSE loss API, the fundamental difference between off-policy and on-policy RL in continuous space is restoration: a pull back toward the old policy.</li>
 <li>Restoration can stabilize training yet slow learning by countering both dangerous and reward-improving gradients.</li>
 </ol>
 
 <p><strong>IV. Mixed forward-reverse RL</strong> <a href="#en-art-longrun">§3.3</a>, <a href="#en-nft-art-tradeoff">§3.3.3</a>, <a href="#en-art-flash">§3.4</a></p>
 
 <ol start="16">
-<li>DiffusionART removes the consistency force before aggregation at the cost of a conditional–marginal bias: it uses one prompt-level covariance in place of each state’s conditional covariance.</li>
+<li>DiffusionART removes the consistency force before aggregation at the cost of a conditional–marginal bias: it uses one prompt-level covariance in place of each state’s conditional covariance. Restoration can more readily control the instability this bias introduces.</li>
 <li>Two updates per rollout make restoration adaptive in both per-state response and drift, substantially reducing the impact of this bias without having to tune EMA restoration strength.</li>
-<li>The further a model departs from forward consistency, the more NFT risks disrupting existing capabilities and the more attractive ART becomes. Close to forward consistency, a well-tuned NFT may reach a higher reward ceiling.</li>
+<li>The further a model departs from forward consistency, the greater the risk that forward RL will damage existing capabilities and the clearer ART’s advantage becomes. Few-step distilled models are a particularly important example.</li>
 </ol>
 
 <div hidden="hidden" data-box-end="takeaways"></div>
@@ -836,21 +836,43 @@ d_i\approx J_i\Delta\theta,\qquad
 <p>The directions along which a unit parameter change moved the output most in the first update get emphasized again on the way back. Outputs at different states need not move in the same direction.</p>
 <blockquote><strong>Insight: Adaptive restoration in DiffusionART.</strong> Adapting to both drift and per-state response removes the need to tune restoration strength by hand.</blockquote>
 
-<h4 id="en-nft-art-tradeoff">3.3.3 When might NFT do better?</h4>
+<h4 id="en-nft-art-tradeoff">3.3.3 NFT vs. ART: strengths, limitations, and when to use each</h4>
 
-<p>Imagine two images for the same prompt. One already gets the subject right. The other does not. <strong>Would a direction that improves reward on average help both images?</strong></p>
+<p><strong>ART’s limitation.</strong> ART uses the covariance estimated from all endpoints for a prompt (global) to approximate the covariance given each <span class="math">\(x_t\)</span> (conditional). We call the difference the <strong>global–conditional covariance gap</strong>.</p>
 
-<p><strong>This is the price ART pays.</strong> It uses the covariance computed over all endpoints for a prompt (global) at every <span class="math">\(x_t\)</span>. But once we know <span class="math">\(x_t\)</span>, some endpoints become more likely than others. The conditional covariance at that state (local) can differ from the shared one. This is the <strong>global–local covariance gap</strong>.</p>
+<p><strong>NFT makes the opposite trade-off.</strong> Recall the <a href="#eq-en-nft-mean-forces">two-branch decomposition</a>. NFT retains each state’s own reward covariance but introduces a different bias: the ideal velocity <span class="math">\(v_f(s)\)</span> defined by re-noising can differ from the model’s actual denoising velocity <span class="math">\(v_{\rm old}(s)\)</span>. If this <strong>forward–reverse consistency gap</strong> vanishes, so does this bias in NFT’s guidance. The larger the gap, the more NFT’s consistency force risks damaging capabilities the model has already learned.</p>
 
-<p><strong>NFT makes the opposite trade-off.</strong> Recall the <a href="#eq-en-nft-mean-forces">two-branch decomposition</a>. NFT retains the reward covariance specific to each state, but introduces a different bias: the ideal velocity <span class="math">\(v_f(s)\)</span> defined by re-noising can differ from the model’s actual denoising velocity <span class="math">\(v_{\rm old}(s)\)</span>. The smaller this <strong>forward–reverse consistency gap</strong>, the weaker the residual consistency force, all else equal.</p>
+<p id="en-few-step"><strong>Why do we favor ART after few-step distillation?</strong> <a href="https://arxiv.org/abs/2202.00512">Few-step distillation</a> teaches a model to reach in one large step what used to take several small ones. Taking that step accurately does not require the model to follow the velocity field defined by independent re-noising.</p>
 
-<blockquote><strong>Which would we choose?</strong> Near forward consistency, a well-tuned NFT may reach a higher reward ceiling because its guidance can better fit each state. The further the model departs from forward consistency, the greater the risk that NFT will disrupt a denoising strategy the model has already learned. That is when we favor ART.</blockquote>
+<details class="derivation paper-note" id="en-one-step-euler">
+<summary>Why would a single step from pure noise send every seed to the same point?</summary>
+<p>Fix prompt <span class="math">\(c\)</span>. Sample endpoint <span class="math">\(x_0\)</span> and independent fresh noise <span class="math">\(\epsilon\sim\mathcal N(0,I)\)</span>. For the straight noising path <span class="math">\(x_t=(1-t)x_0+t\epsilon\)</span> the generation target is <span class="math">\(u=x_0-\epsilon\)</span>. At <span class="math">\(t=1\)</span> the state is simply <span class="math">\(\epsilon\)</span>. It tells us nothing about the paired endpoint, so:</p>
+<div class="math">\[
+\begin{aligned}
+v_{\rm fwd}^{\rm old}(\epsilon,1,c)
+&=\mathbb E[x_0-\epsilon\mid\epsilon,c]
+=\mathbb E[x_0\mid c]-\epsilon,\\
+\hat x_0&=\epsilon+v_{\rm fwd}^{\rm old}(\epsilon,1,c)
+=\mathbb E[x_0\mid c].
+\end{aligned}
+\]</div>
+<p>One full Euler step sends every seed to the same conditional mean (see <a href="https://arxiv.org/abs/2410.12557">Figure 2 of Frans et al.</a>). A one-step model that generates diverse samples must learn a seed-dependent displacement <span class="math">\(T(\epsilon,c)-\epsilon\)</span>, where <span class="math">\(T(\epsilon,c)\)</span> is the endpoint assigned to that seed.</p>
+</details>
+
+<p>We have seen NFT impair few-step generation after distillation. <a href="https://arxiv.org/html/2607.15273v1">Huang et al. (MeanFlowNFT, Figure 4)</a> also observed early collapse when applying NFT directly to several few-step generators. We see two possible sources of interference:</p>
+<ol>
+<li><strong>Training–inference mismatch.</strong> The <span class="math">\(x_t\)</span> that NFT constructs by re-noising an endpoint is atypical of the reverse process at that timestep. Training and inference therefore see different state distributions.</li>
+<li><strong>Interference from the consistency force.</strong> Even at the same state, the residual consistency force can push the model’s velocity away from the direction it learned to take a large step.</li>
+</ol>
+<p>ART trains on the states the few-step sampler actually visits and adds reward guidance to the student’s own <span class="math">\(v_{\rm old}\)</span>. It neither re-noises endpoints to construct training states nor exerts a force toward forward consistency, avoiding both sources of interference.</p>
+
+<blockquote><strong>Which would we choose?</strong> Near forward consistency, a well-tuned NFT may provide less biased guidance that better fits each state. The further the model departs from forward consistency, the more likely NFT’s consistency force is to interfere with how the model has learned to denoise, and the more attractive ART becomes.</blockquote>
 
 <h3 id="en-art-flash">3.4 Making training even faster: DiffusionART-Flash</h3>
 
-<p><strong>Can we bring ART’s global guidance closer to what each state needs?</strong> Consider the extreme case of straight-line re-noising. At <span class="math">\(t=1\)</span>, <span class="math">\(x_t\)</span> is independently sampled noise. Once we know the prompt, seeing that noise tells us nothing more about the endpoint. The global and local covariances then coincide.</p>
+<p><strong>Since ART shares one covariance across states, can we choose timesteps where it better approximates each state’s conditional covariance?</strong> Consider the extreme case of straight-line re-noising. At <span class="math">\(t=1\)</span>, <span class="math">\(x_t\)</span> is independently sampled noise. Once we know the prompt, seeing that noise tells us nothing more about the endpoint. The global and conditional covariances then coincide.</p>
 
-<p>This gives us a reason to choose particular timesteps. <strong>Training on just a few steps at very high noise can cut backpropagation cost and narrow the covariance gap at the same time.</strong> That is DiffusionART-Flash. It trains at similar timesteps to <a href="#en-detail-7">Flow-GRPO-Fast</a>, but for a different reason: Flash seeks more accurate shared guidance, while Fast seeks clearer action credit.</p>
+<p>This gives us a reason to choose particular timesteps. <strong>Training on just a few steps at very high noise can cut backpropagation cost and narrow the covariance gap at the same time.</strong> That is DiffusionART-Flash.</p>
 
 <div class="paper-algorithm" id="en-art-algorithm">
 <p><strong>Algorithm 2. One training iteration of DiffusionART-Flash</strong></p>
@@ -877,33 +899,7 @@ d_i\approx J_i\Delta\theta,\qquad
 
 <div hidden="hidden" data-box-start="flash"></div>
 
-<p><strong>Discussion</strong></p>
-
-<p>1. <strong>Are the two methods equally sensitive to timestep selection?</strong> In video generation, Flow-GRPO-Fast can make almost no reward progress with the wrong window. ART-Flash is less sensitive to which high-noise steps we pick. In our experiments, even training on the first step alone gave results close to full-trajectory training.</p>
-
-<p class="paper-discussion" id="en-few-step"><strong>2. Why do we favor ART after few-step distillation?</strong> <a href="https://arxiv.org/abs/2202.00512">Few-step distillation</a> teaches a model to reach in one large step what used to take several small ones. Taking that step accurately does not require the model to follow the velocity field defined by independent re-noising.</p>
-
-<details class="paper-discussion derivation paper-note" id="en-one-step-euler">
-<summary>Why would a single step from pure noise send every seed to the same point?</summary>
-<p>Fix prompt <span class="math">\(c\)</span>. Sample endpoint <span class="math">\(x_0\)</span> and independent fresh noise <span class="math">\(\epsilon\sim\mathcal N(0,I)\)</span>. For the straight noising path <span class="math">\(x_t=(1-t)x_0+t\epsilon\)</span> the generation target is <span class="math">\(u=x_0-\epsilon\)</span>. At <span class="math">\(t=1\)</span> the state is simply <span class="math">\(\epsilon\)</span>. It tells us nothing about the paired endpoint, so:</p>
-<div class="math">\[
-\begin{aligned}
-v_{\rm fwd}^{\rm old}(\epsilon,1,c)
-&=\mathbb E[x_0-\epsilon\mid\epsilon,c]
-=\mathbb E[x_0\mid c]-\epsilon,\\
-\hat x_0&=\epsilon+v_{\rm fwd}^{\rm old}(\epsilon,1,c)
-=\mathbb E[x_0\mid c].
-\end{aligned}
-\]</div>
-<p>One full Euler step sends every seed to the same conditional mean (see <a href="https://arxiv.org/abs/2410.12557">Figure 2 of Frans et al.</a>). A one-step model that generates diverse samples must learn a seed-dependent displacement <span class="math">\(T(\epsilon,c)-\epsilon\)</span>, where <span class="math">\(T(\epsilon,c)\)</span> is the endpoint assigned to that seed.</p>
-</details>
-
-<p class="paper-discussion">We have seen NFT impair few-step generation after distillation. <a href="https://arxiv.org/html/2607.15273v1">Huang et al. (MeanFlowNFT, Figure 4)</a> also observed early collapse when applying NFT directly to several few-step generators. We see two possible sources of interference:</p>
-<ol class="paper-discussion">
-<li><strong>Which states do we train on?</strong> The <span class="math">\(x_t\)</span> that NFT constructs by re-noising an endpoint may be unusual at that same timestep during few-step sampling. Training and inference can therefore see different state distributions.</li>
-<li><strong>Even at the same state, how do we change the velocity?</strong> The residual consistency force can move the model’s prediction away from the direction it learned to take a large step.</li>
-</ol>
-<p class="paper-discussion discussion-end">ART trains on the states the few-step sampler actually visits and adds reward guidance to the student’s own <span class="math">\(v_{\rm old}\)</span>. It neither re-noises endpoints to construct training states nor exerts a force toward forward consistency, avoiding both sources of interference.</p>
+<p><strong>Are Flow-GRPO-Fast and ART-Flash equally sensitive to timestep selection?</strong> In video generation, Flow-GRPO-Fast can make almost no reward progress with the wrong window. ART-Flash is less sensitive to which high-noise steps we pick. In our experiments, even training on the first step alone gave results close to full-trajectory training.</p>
 
 <div hidden="hidden" data-box-end="flash"></div>
 

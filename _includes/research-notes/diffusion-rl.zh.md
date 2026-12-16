@@ -22,7 +22,7 @@
 
 <ol start="6">
 <li>去噪 MDP 是一个特殊的 MDP：去噪时间步能够为我们提供关于 Prompt-group Baseline 估计误差的先验，而这个误差直接影响信用分配的准确性。</li>
-<li>得益于参数共享，只训练少数几个时间步，也可以让其他所有时间步受益。</li>
+<li>得益于参数共享，只训练少数时间步，也可以让其他所有时间步受益。</li>
 <li>Flow-GRPO-Fast 系统性地提高训练效率的原因是：利用上述先验，训练 Action Credit 更明确的位置，让 Reward-improving Gradient 在聚合梯度中占据更大的份额，并通过参数共享惠及所有时间步。</li>
 <li>尤其在视频生成任务中，信用分配问题非常显著，使得训练时间步的选择成为一个非常敏感的超参数，需要手动调参，否则 Reward 往往很难上升。</li>
 </ol>
@@ -33,17 +33,17 @@
 <li>Forward RL 的本质是结合预训练 Loss 和重要性采样，拟合一个经过 Reward Tilt 的 Endpoint 分布。</li>
 <li>这一目标不可避免地引入了一个前向–反向一致性力（Consistency Force），仅这一股力就可以导致 Reward 崩溃。</li>
 <li>DiffusionNFT 的正负双分支和 Reward Centering 试图在跨样本聚合时抵消这股力，但由于难以估计每个 State 下的一致性力或者重要性采样的归一化分母，所以很难在每个 State 上将一致性力完全抵消。</li>
-<li>即使是同一个 prompt、同一个时步，NFT 训练时重新加噪得到的 state，和模型推理时实际经过的 state，也可能来自不同的分布。</li>
-<li>在合理的 Loss 设计下，连续空间中 Off-policy 和 On-policy RL 最本质的区别是恢复力（Restoration），即将模型拉回 Old Policy 的力。</li>
+<li>前向RL训练时重新加噪得到的 state，和模型推理时实际经过的 state，来自不同的分布，会形成“训推不一致”。</li>
+<li>在合理的 MSE Loss API下，连续空间中 Off-policy 和 On-policy RL 最本质的区别是恢复力（Restoration），即将模型拉回 Old Policy 的力。</li>
 <li>恢复力在抵消危险梯度的同时，也会抵消 Reward-improving Gradient，因此能够稳定训练，但也可能牺牲学习效率。</li>
 </ol>
 
 <p><strong>四、Mixed Forward-Reverse RL</strong> <a href="#zh-art-longrun">§3.3</a>、<a href="#zh-nft-art-tradeoff">§3.3.3</a>、<a href="#zh-art-flash">§3.4</a></p>
 
 <ol start="16">
-<li>DiffusionART 在梯度聚合之前就消除了一致性力，代价是用 prompt 级的边际协方差近似每个 state 的条件协方差，在 guidance 中引入了 Conditional–Marginal Bias。</li>
+<li>DiffusionART 在梯度聚合之前就消除了一致性力，代价是用 prompt 级的边际协方差近似每个 state 的条件协方差，在 guidance 中引入了 Conditional–Marginal Bias，但这个bias的稳定性更容易被恢复力控制。</li>
 <li>每轮 Rollout 简单地进行两次更新，就能产生在单样本响应率和模型漂移（Drift）两个层面都具有自适应性的恢复力，显著减弱这一 Bias 的影响，并免去对 EMA 恢复强度的调参。</li>
-<li>模型越偏离前向一致性，NFT 越可能破坏已有能力，ART 的优势也越明显。反过来，如果模型接近前向一致，调好参数的 NFT 可能有更高的 reward 上限。</li>
+<li>模型越偏离前向一致性，前向RL越可能破坏已有能力，ART 的优势也越明显。少步蒸馏模型就是一个很重要的场景。</li>
 </ol>
 
 <div hidden="hidden" data-box-end="takeaways"></div>
@@ -836,21 +836,43 @@ d_i\approx J_i\Delta\theta,\qquad
 <p>第一次更新中，单位参数变化让输出移动最多的方向，在回去时又被强调了一次。这并不要求不同 state 的输出朝同一个方向移动。</p>
 <blockquote><strong>Insight：DiffusionART 的自适应恢复力。</strong> 对漂移和单样本响应率的双重自适应，让我们不必再手动调节恢复强度。</blockquote>
 
-<h4 id="zh-nft-art-tradeoff">3.3.3 什么情况下，NFT 反而可能更好？</h4>
+<h4 id="zh-nft-art-tradeoff">3.3.3 比较 NFT 和 ART 的优劣，以及它们的适用场景</h4>
 
-<p>同一个 prompt 下，假设一张图已经画对了主体，另一张还没有。<strong>对这一组图平均有效的方向，对这两张图都有效吗？</strong></p>
+<p><strong>ART 的局限。</strong> 它用同一个 prompt 下所有 endpoint 估计出的协方差（global），近似给定每个 <span class="math">\(x_t\)</span> 的条件协方差（conditional）。两者的差距就是 <strong>Global–Conditional Covariance Gap</strong>。</p>
 
-<p><strong>ART 的代价就在这里。</strong> 它把同一个 prompt 下所有 endpoint 算出来的协方差（global），用在了每个 <span class="math">\(x_t\)</span> 上。但如果已经看到了这张含噪的图，有些 endpoint 就比原来更可能出现。由此算出的条件协方差（local）也可能不同。这就是 <strong>Global–Local Covariance Gap</strong>。</p>
+<p><strong>NFT 则相反。</strong> 回看<a href="#eq-zh-nft-mean-forces">双分支的分解</a>，NFT 保留了每个 state 自己的 reward covariance，却也引入了另一项偏差：重新加噪定义的理想速度 <span class="math">\(v_f(s)\)</span> 和模型实际去噪的速度 <span class="math">\(v_{\rm old}(s)\)</span> 未必相同（<strong>Forward–Reverse Consistency Gap</strong>）。如果两者完全一致，NFT 的 guidance 就没有这项偏差。差距越大，NFT 的一致性力就越可能打坏模型已有的能力。</p>
 
-<p><strong>NFT 则相反。</strong> 回看<a href="#eq-zh-nft-mean-forces">双分支的分解</a>，NFT 保留了每个 state 自己的 reward covariance，却也引入了另一项偏差：重新加噪定义的理想速度 <span class="math">\(v_f(s)\)</span> 和模型实际去噪的速度 <span class="math">\(v_{\rm old}(s)\)</span> 未必相同（<strong>Forward–Reverse Consistency Gap</strong>）。在其他条件相同时，这个差距越小，残余的一致性力就越弱。</p>
+<p id="zh-few-step"><strong>为什么少步蒸馏后，我们更倾向于用 ART？</strong> <a href="https://arxiv.org/abs/2202.00512">少步蒸馏</a>希望模型一步走到原来多步才能到达的位置。走好这个大步，并不要求模型沿着独立重新加噪所定义的速度场走。</p>
 
-<blockquote><strong>如何选？</strong> 如果模型已经接近前向一致，调好参数的 NFT 可能靠更贴合各个 state 的 guidance，达到更高的 reward 上限。反过来，模型越偏离前向一致性，NFT 的一致性力就越可能干扰模型已经学好的去噪方式。这时我们更倾向于用 ART。</blockquote>
+<details class="derivation paper-note" id="zh-one-step-euler">
+<summary>从纯噪声只走一步，为什么每个 seed 都会落在同一个点？</summary>
+<p>固定 prompt <span class="math">\(c\)</span>，采样终点 <span class="math">\(x_0\)</span> 和与它独立的新噪声 <span class="math">\(\epsilon\sim\mathcal N(0,I)\)</span>。对直线加噪路径 <span class="math">\(x_t=(1-t)x_0+t\epsilon\)</span>，生成方向的 target 是 <span class="math">\(u=x_0-\epsilon\)</span>。在 <span class="math">\(t=1\)</span>，state 就是 <span class="math">\(\epsilon\)</span>，它没有透露和它配对的是哪个终点。所以：</p>
+<div class="math">\[
+\begin{aligned}
+v_{\rm fwd}^{\rm old}(\epsilon,1,c)
+&=\mathbb E[x_0-\epsilon\mid\epsilon,c]
+=\mathbb E[x_0\mid c]-\epsilon,\\
+\hat x_0&=\epsilon+v_{\rm fwd}^{\rm old}(\epsilon,1,c)
+=\mathbb E[x_0\mid c].
+\end{aligned}
+\]</div>
+<p>走一个完整的 Euler 步，每个 seed 都落到同一个条件均值（见 <a href="https://arxiv.org/abs/2410.12557">Frans 等人的图 2</a>）。能生成不同样本的一步模型，必须学到依赖 seed 的位移 <span class="math">\(T(\epsilon,c)-\epsilon\)</span>，其中 <span class="math">\(T(\epsilon,c)\)</span> 是分配给这个 seed 的终点。</p>
+</details>
+
+<p>我们观察到，蒸馏后直接做 NFT，有时会破坏模型的少步生成能力。<a href="https://arxiv.org/html/2607.15273v1">Huang 等人（MeanFlowNFT，图 4）</a>也观察到，直接对几种少步模型应用 NFT，训练很快就崩了。我们认为有两种可能的干扰：</p>
+<ol>
+<li><strong>状态分布训推不一致。</strong> NFT 给 endpoint 重新加噪得到的 <span class="math">\(x_t\)</span>，不是reverse 过程在同一时刻常见的 state。训练与推理的 state 分布会不一致。</li>
+<li><strong>一致性力干扰。</strong> 即使在同一个state上，残余的一致性力也会把模型的速度推离已经学好的大步转移所需的方向。</li>
+</ol>
+<p>ART 直接在少步 rollout 实际经过的 state 上训练，以学生模型自己的 <span class="math">\(v_{\rm old}\)</span> 为起点加上 reward guidance。它既不需要重新加噪来构造训练 state，也没有要求模型回到前向一致的那股力，因而避开了这两种干扰。</p>
+
+<blockquote><strong>如何选？</strong> 如果模型已经接近前向一致，调好参数的 NFT 可能提供更贴合各个 state、偏差更小的 guidance。反过来，模型越偏离前向一致性，NFT 的一致性力就越可能干扰模型已经学好的去噪方式，ART 的优势也就越明显。</blockquote>
 
 <h3 id="zh-art-flash">3.4 进一步提高效率：DiffusionART-Flash</h3>
 
-<p><strong>能不能让 ART 的 global guidance 更接近每个 state 需要的 local guidance？</strong> 回到直线加噪过程。极端情况下，<span class="math">\(t=1\)</span> 时的 <span class="math">\(x_t\)</span> 是独立采样的纯噪声。给定 prompt，再看到这份噪声，并不会改变我们对 endpoint 的判断。这时，global 和 local 两个协方差恰好相等。</p>
+<p><strong>既然 ART 用的是同一份协方差，能不能选一些时步，让它更接近每个 state 的条件协方差？</strong> 回到直线加噪过程。极端情况下，<span class="math">\(t=1\)</span> 时的 <span class="math">\(x_t\)</span> 是独立采样的纯噪声。给定 prompt，再看到这份噪声，并不会改变我们对 endpoint 的判断。这时，global 和 conditional 两个协方差恰好相等。</p>
 
-<p>这就给了我们一个选择时步的理由：<strong>只在极高噪声的几步训练，既能减少反向传播的计算量，又有望缩小协方差的近似误差。</strong> 这就是 DiffusionART-Flash。它和 <a href="#zh-detail-7">Flow-GRPO-Fast</a> 选了相似的训练位置，原因却不同：一个是为了让共享的 guidance 更准，另一个是为了让 action credit 更清楚。</p>
+<p>这就给了我们一个选择时步的理由：<strong>只在极高噪声的几步训练，既能减少反向传播的计算量，又有望缩小协方差的近似误差。</strong> 这就是 DiffusionART-Flash。</p>
 
 <div class="paper-algorithm" id="zh-art-algorithm">
 <p><strong>算法 2　DiffusionART-Flash 的一次训练迭代</strong></p>
@@ -877,33 +899,7 @@ d_i\approx J_i\Delta\theta,\qquad
 
 <div hidden="hidden" data-box-start="flash"></div>
 
-<p><strong>讨论：</strong> </p>
-
-<p>1. <strong>这两种方法对时步选择一样敏感吗？</strong> 在视频任务中，Flow-GRPO-Fast 选错窗口，reward 可能几乎不涨。相比之下，ART-Flash 在高噪声区内对具体选哪几步不太敏感。我们的实验里，甚至只训练第一步也能取得和全轨迹训练相近的效果。</p>
-
-<p class="paper-discussion" id="zh-few-step"><strong>2. 为什么少步蒸馏后，我们更倾向于用 ART？</strong> <a href="https://arxiv.org/abs/2202.00512">少步蒸馏</a>希望模型一步走到原来多步才能到达的位置。走好这个大步，并不要求模型沿着独立重新加噪所定义的速度场走。</p>
-
-<details class="paper-discussion derivation paper-note" id="zh-one-step-euler">
-<summary>从纯噪声只走一步，为什么每个 seed 都会落在同一个点？</summary>
-<p>固定 prompt <span class="math">\(c\)</span>，采样终点 <span class="math">\(x_0\)</span> 和与它独立的新噪声 <span class="math">\(\epsilon\sim\mathcal N(0,I)\)</span>。对直线加噪路径 <span class="math">\(x_t=(1-t)x_0+t\epsilon\)</span>，生成方向的 target 是 <span class="math">\(u=x_0-\epsilon\)</span>。在 <span class="math">\(t=1\)</span>，state 就是 <span class="math">\(\epsilon\)</span>，它没有透露和它配对的是哪个终点。所以：</p>
-<div class="math">\[
-\begin{aligned}
-v_{\rm fwd}^{\rm old}(\epsilon,1,c)
-&=\mathbb E[x_0-\epsilon\mid\epsilon,c]
-=\mathbb E[x_0\mid c]-\epsilon,\\
-\hat x_0&=\epsilon+v_{\rm fwd}^{\rm old}(\epsilon,1,c)
-=\mathbb E[x_0\mid c].
-\end{aligned}
-\]</div>
-<p>走一个完整的 Euler 步，每个 seed 都落到同一个条件均值（见 <a href="https://arxiv.org/abs/2410.12557">Frans 等人的图 2</a>）。能生成不同样本的一步模型，必须学到依赖 seed 的位移 <span class="math">\(T(\epsilon,c)-\epsilon\)</span>，其中 <span class="math">\(T(\epsilon,c)\)</span> 是分配给这个 seed 的终点。</p>
-</details>
-
-<p class="paper-discussion">我们观察到，蒸馏后直接做 NFT，有时会破坏模型的少步生成能力。<a href="https://arxiv.org/html/2607.15273v1">Huang 等人（MeanFlowNFT，图 4）</a>也观察到，直接对几种少步模型应用 NFT，训练很快就崩了。我们认为有两种可能的干扰：</p>
-<ol class="paper-discussion">
-<li><strong>在哪些 state 上训练？</strong> NFT 给 endpoint 重新加噪得到的 <span class="math">\(x_t\)</span>，未必是少步推理在同一时刻常见的 state。训练与推理的 state 分布可能错位。</li>
-<li><strong>在同一个 state 上，速度又往哪儿改？</strong> 即使两边碰巧走到同一个位置，残余的一致性力也可能把模型的速度推离已经学好的大步转移所需的方向。</li>
-</ol>
-<p class="paper-discussion discussion-end">ART 直接在少步 rollout 实际经过的 state 上训练，以学生模型自己的 <span class="math">\(v_{\rm old}\)</span> 为起点加上 reward guidance。它既不需要重新加噪来构造训练 state，也没有要求模型回到前向一致的那股力，因而避开了这两种干扰。</p>
+<p><strong>Flow-GRPO-Fast 和 ART-Flash 对时步选择一样敏感吗？</strong> 在视频任务中，Flow-GRPO-Fast 选错窗口，reward 可能几乎不涨。相比之下，ART-Flash 在高噪声区内对具体选哪几步不太敏感。我们的实验里，甚至只训练第一步也能取得和全轨迹训练相近的效果。</p>
 
 <div hidden="hidden" data-box-end="flash"></div>
 
