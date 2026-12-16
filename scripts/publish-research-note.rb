@@ -53,10 +53,10 @@ body = body.sub('<div data-language-panel="zh" lang="zh-CN">', '<div data-langua
            .sub('<div data-language-panel="en" lang="en" hidden>', '<div data-language-panel="en" lang="en">')
 metadata['unlisted'] = true
 metadata['sitemap'] = false
-metadata['date'] = '2026-10-07 12:00:00 +0800'
+metadata['date'] ||= '2026-10-07 12:00:00 +0800'
 metadata['description_en'] = 'From output-space forces to shared-parameter updates: understanding the efficiency and stability of diffusion RL.'
 metadata['image'] = public_prefix + 'force_overview.png'
-metadata['bibtex'] = <<~BIBTEX
+metadata['bibtex'] ||= <<~BIBTEX
   @misc{wan2026continuousgenerativepolicy,
     author = {Zhenglin Wan},
     title = {Understanding Policy Optimization in Continuous-Time Generative Processes: Phenomena, Insights, and Recipes},

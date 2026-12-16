@@ -33,6 +33,7 @@ toc:
 unlisted: true
 sitemap: false
 date: '2026-12-15 12:00:00 +0800'
+doi: '10.5281/zenodo.25273319'
 description_en: 'From output-space forces to shared-parameter updates: understanding
   the efficiency and stability of diffusion RL.'
 image: "/assets/blog/diffusion-rl/force_overview.png"
@@ -41,7 +42,9 @@ bibtex: |
     author = {Zhenglin Wan},
     title = {Understanding Policy Optimization in Continuous-Time Generative Processes: Phenomena, Insights, and Recipes},
     year = {2026},
-    howpublished = {Research note},
+    publisher = {Zenodo},
+    version = {1.0},
+    doi = {10.5281/zenodo.25273319},
     url = {https://vanzll.github.io/blog/diffusion-rl/}
   }
 ---
