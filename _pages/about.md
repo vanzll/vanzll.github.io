@@ -87,7 +87,7 @@ I love intellectual games in my spare time: I am a 17-years chess player as *Nat
 
 [Research notes →]({{ '/blog/' | relative_url }})
 
-{% assign research_posts = site.posts | where: 'layout', 'research-post' | where_exp: 'post', 'post.draft != true' %}
+{% assign research_posts = site.pages | concat: site.posts | where: 'layout', 'research-post' | where_exp: 'post', 'post.draft != true' | where_exp: 'post', 'post.unlisted != true' | sort: 'date' | reverse %}
 {% for post in research_posts %}
 - [{{ post.title_en | default: post.title }}]({{ post.url | relative_url }})
 {% else %}
@@ -99,7 +99,7 @@ New posts coming soon.
 
 <div id="invited-talks-section" markdown="1">
 
-- **Understanding Diffusion Reinforcement Learning through the Lens of Policy Optimization in Continuous Time and Space** - Invited by TSAIL group at Tsinghua Univetsity
+- **Understanding Diffusion Reinforcement Learning through the Lens of Policy Optimization in Continuous Time and Space** — Invited by the *TSAIL group at Tsinghua University* · [Slides (PDF)]({{ '/assets/slides/tsail-diffusion-rl-en.pdf' | relative_url }}) · [PPTX]({{ '/assets/slides/tsail-diffusion-rl-en.pptx' | relative_url }})
 - **Object-Oriented Agent Infrastructure** — Invited by *Qingke AI Community*
 - **Stable Online Alignment of Diffusion-based Foundation Model** — Invited by *Meta*
 

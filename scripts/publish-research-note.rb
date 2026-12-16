@@ -51,8 +51,8 @@ metadata['lang'] = 'en'
 metadata['title'] = metadata.fetch('title_en')
 body = body.sub('<div data-language-panel="zh" lang="zh-CN">', '<div data-language-panel="zh" lang="zh-CN" hidden>')
            .sub('<div data-language-panel="en" lang="en" hidden>', '<div data-language-panel="en" lang="en">')
-metadata['unlisted'] = true
-metadata['sitemap'] = false
+metadata['unlisted'] = false
+metadata['sitemap'] = true
 metadata['date'] ||= '2026-10-07 12:00:00 +0800'
 metadata['description_en'] = 'From output-space forces to shared-parameter updates: understanding the efficiency and stability of diffusion RL.'
 metadata['image'] = public_prefix + 'force_overview.png'
@@ -72,7 +72,7 @@ post.write(metadata.to_yaml + "---\n" + body.gsub('blog-drafts/', 'research-note
 manifest = {
   'published_at' => Time.now.utc.iso8601,
   'url' => 'https://vanzll.github.io/blog/diffusion-rl/',
-  'visibility' => 'unlisted',
+  'visibility' => 'listed',
   'source_sha256' => sources.transform_values { |source| Digest::SHA256.hexdigest(source) },
   'figures' => figures['zh'].uniq.to_h do |path|
     [File.basename(path), Digest::SHA256.file(root.join(path.delete_prefix('/'))).hexdigest]

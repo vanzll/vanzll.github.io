@@ -30,8 +30,8 @@ toc:
 - id: recipes
   title: 调参案例
   title_en: Tuning case studies
-unlisted: true
-sitemap: false
+unlisted: false
+sitemap: true
 date: '2026-12-15 12:00:00 +0800'
 doi: '10.5281/zenodo.25273319'
 description_en: 'From output-space forces to shared-parameter updates: understanding

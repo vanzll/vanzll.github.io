@@ -10,7 +10,7 @@ permalink: /blog/
     <p>Experiments, intuitions, and practical lessons from generative models and reinforcement learning.</p>
   </header>
   <section class="post-list" aria-label="Articles">
-    {% assign research_posts = site.posts | where: 'layout', 'research-post' | where_exp: 'post', 'post.draft != true' %}
+    {% assign research_posts = site.pages | concat: site.posts | where: 'layout', 'research-post' | where_exp: 'post', 'post.draft != true' | where_exp: 'post', 'post.unlisted != true' | sort: 'date' | reverse %}
     {% for post in research_posts %}
     <article class="post-row">
       <div>
