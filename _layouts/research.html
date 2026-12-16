@@ -23,14 +23,14 @@
   {% if page.pdf %}<meta name="citation_pdf_url" content="{{ page.pdf | absolute_url }}">{% endif %}
   {% endif %}
   <link rel="alternate" type="application/atom+xml" title="Zhenglin Wan" href="{{ '/feed.xml' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url }}?v=lang-options">
   {% if page.math %}
   <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | relative_url }}">
   <script defer src="{{ '/assets/vendor/katex/katex.min.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/vendor/katex/auto-render.min.js' | relative_url }}"></script>
   {% endif %}
   <script defer src="{{ '/assets/js/research.js' | relative_url }}"></script>
-  {% if page.bilingual %}<script defer src="{{ '/assets/js/blog-language.js' | relative_url }}"></script>{% endif %}
+  {% if page.bilingual %}<script defer src="{{ '/assets/js/blog-language.js' | relative_url }}?v=lang-options"></script>{% endif %}
   {% if site.local_review and page.draft %}
   <link rel="stylesheet" href="{{ '/_draft_assets/review/quill.snow.css' | relative_url }}">
   <script defer src="{{ '/_draft_assets/review/quill.js' | relative_url }}"></script>

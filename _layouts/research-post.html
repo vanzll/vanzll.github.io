@@ -11,7 +11,14 @@ layout: research
     {% if page.license_url %}
     <p class="article-license"><small><a rel="license" href="{{ page.license_url }}">CC BY 4.0</a></small></p>
     {% endif %}
-    {% if page.bilingual %}<button class="language-toggle" type="button" data-language-toggle aria-label="{% if page.lang == 'en' %}切换为中文{% else %}Switch to English{% endif %}">{% if page.lang == 'en' %}中文{% else %}English{% endif %}</button>{% endif %}
+    {% if page.bilingual %}
+    <div class="language-toggle" role="group" aria-labelledby="language-label">
+      <span id="language-label" lang="en">Language:</span>
+      <button type="button" lang="zh-CN" data-language-option="zh" {% if page.lang == 'en' %}aria-pressed="false" data-language-toggle{% else %}aria-pressed="true"{% endif %}>中文</button>
+      <span aria-hidden="true">|</span>
+      <button type="button" lang="en" data-language-option="en" {% if page.lang == 'en' %}aria-pressed="true"{% else %}aria-pressed="false" data-language-toggle{% endif %}>English</button>
+    </div>
+    {% endif %}
     {% if page.paper_url %}<a class="paper-link" href="{{ page.paper_url }}">Companion paper</a>{% endif %}
   </header>
   {% if page.cover %}
