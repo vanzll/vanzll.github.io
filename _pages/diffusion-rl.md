@@ -1,7 +1,7 @@
 ---
 layout: research-post
 title: Scaling Reinforcement Learning for Visual Generation
-title_zh: 面向视觉生成的大规模强化学习
+title_zh: Scaling Reinforcement Learning for Visual Generation
 title_en: Scaling Reinforcement Learning for Visual Generation
 description: 'From output-space forces to shared-parameter updates: understanding
   the efficiency and stability of diffusion RL.'
