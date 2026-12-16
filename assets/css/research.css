@@ -21,7 +21,30 @@ button { color: inherit; }
 .research-header nav { display: flex; gap: 28px; font-size: 14px; }
 .research-header nav a { text-decoration: none; }
 .research-header nav a:hover { color: var(--muted); }
-.language-toggle { border: 0; background: none; font: inherit; font-size: 14px; padding: 8px 0; cursor: pointer; }
+.article-license { margin: 8px 0 0; }
+.language-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 132px;
+  min-height: 44px;
+  margin: 14px auto 0;
+  border: 1px solid #88b7b0;
+  border-radius: 7px;
+  color: #19564e;
+  background: #eff8f6;
+  font: 600 17px/1.4 var(--sans);
+  cursor: pointer;
+}
+.language-toggle::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url("../vendor/lucide/languages.svg") center / contain no-repeat;
+}
+.language-toggle:hover, .language-toggle:focus-visible { background: #dff0ed; border-color: #38867f; }
 [data-language-panel][hidden] { display: none !important; }
 .article-body:has([lang="zh-CN"]:not([hidden])) { font-family: 'Iowan Old Style', 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; line-height: 1.9; }
 .article-header h1 { font-family: 'Iowan Old Style', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif; }
@@ -181,7 +204,7 @@ button { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print {
-  .research-header, .research-footer, .article-toc, .article-bottom-nav, .skip-link, .citation-toolbar button { display: none; }
+  .research-header, .research-footer, .article-toc, .article-bottom-nav, .skip-link, .citation-toolbar button, .language-toggle { display: none; }
   .article-grid { display: block; }
   .article-body { font-size: 12pt; }
   .article-header { margin-top: 0; }

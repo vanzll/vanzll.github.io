@@ -9,8 +9,9 @@ layout: research
       <div>{% if page.draft %}<span class="draft-note"{% if page.bilingual %} data-i18n data-zh="未发布草稿" data-en="Unpublished draft"{% endif %}>{% if page.bilingual %}{% if page.lang == 'en' %}Unpublished draft{% else %}未发布草稿{% endif %}{% else %}Unpublished working draft{% endif %}</span>{% else %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time>{% endif %}</div>
     </div>
     {% if page.license_url %}
-    <p><small><a rel="license" href="{{ page.license_url }}">CC BY 4.0</a></small></p>
+    <p class="article-license"><small><a rel="license" href="{{ page.license_url }}">CC BY 4.0</a></small></p>
     {% endif %}
+    {% if page.bilingual %}<button class="language-toggle" type="button" data-language-toggle aria-label="{% if page.lang == 'en' %}切换为中文{% else %}Switch to English{% endif %}">{% if page.lang == 'en' %}中文{% else %}English{% endif %}</button>{% endif %}
     {% if page.paper_url %}<a class="paper-link" href="{{ page.paper_url }}">Companion paper</a>{% endif %}
   </header>
   {% if page.cover %}
