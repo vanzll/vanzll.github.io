@@ -1,9 +1,9 @@
 ---
 layout: research-post
-title: 'Understanding Policy Optimization in Continuous-Time Generative Processes:
+title: 'Understanding Policy Optimization in Continuous-Space Generative Processes:
   Phenomena, Insights, and Recipes'
-title_zh: 理解连续时间生成过程中的策略优化：现象、洞察与配方
-title_en: 'Understanding Policy Optimization in Continuous-Time Generative Processes:
+title_zh: 理解连续空间生成过程中的策略优化：现象、洞察与配方
+title_en: 'Understanding Policy Optimization in Continuous-Space Generative Processes:
   Phenomena, Insights, and Recipes'
 description: 'From output-space forces to shared-parameter updates: understanding
   the efficiency and stability of diffusion RL.'
