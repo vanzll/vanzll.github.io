@@ -13,8 +13,8 @@
 <ol start="1">
 <li>Signed MSE 是连续空间策略优化的通用训练接口：MSE target 提供的是一股力，而非真正希望拟合到达的终点。这股力会转化为参数梯度。</li>
 <li>单样本梯度响应率（Per-state Gradient Response）最能体现不同算法产生的力之间的差异。</li>
-<li>力和梯度都是矢量，可以相加，也可以分解，这让我们更容易分析算法的训练行为。</li>
-<li>相对尺度决定了不同力如何竞争、合力指向哪里，这是影响算法训练行为的关键。</li>
+<li>力和梯度都是矢量，既可以相加，也可以分解。这对分析算法行为有很大帮助。</li>
+<li>相对尺度决定了不同力如何竞争，也决定了合力的方向，而合力的方向是影响算法行为的关键。</li>
 <li>调节相互竞争的力（比如调 KL 系数）时，应该比较它们各自的聚合梯度，而不是 Loss 数值。</li>
 </ol>
 
@@ -23,26 +23,26 @@
 <ol start="6">
 <li>去噪 MDP 是一个特殊的 MDP：去噪时间步能够为我们提供关于 Prompt-group Baseline 估计误差的先验，而这个误差直接影响信用分配的准确性。</li>
 <li>得益于参数共享，只训练少数时间步，也可以让其他所有时间步受益。</li>
-<li>Flow-GRPO-Fast 系统性地提高训练效率的原因是：利用上述先验，训练 Action Credit 更明确的位置，让 Reward-improving Gradient 在聚合梯度中占据更大的份额，并通过参数共享惠及所有时间步。</li>
-<li>Flow-GRPO-Fast 对训练时间步的选择非常敏感，尤其是在视频生成任务中。不手动调参，Reward 往往很难上升。</li>
+<li>Flow-GRPO-Fast 利用这一先验，在 Action Credit 更明确的位置训练，让 Reward-improving Gradient 在聚合梯度中占据更大的份额，并通过参数共享将训练收益传递到所有时间步，从而系统性地提高训练效率。</li>
+<li>Flow-GRPO-Fast 对训练时间步的选择非常敏感，尤其是在视频任务中。如果不手动调参，Reward 往往不会上升。</li>
 </ol>
 
 <p><strong>三、Forward RL：Endpoint Regression、双分支与恢复力</strong> <a href="#zh-detail-8">§3.1</a>、<a href="#zh-detail-9">§3.2.1</a>、<a href="#zh-nft-centering">§3.2.2</a>、<a href="#zh-nft-restoration-role">§3.2.3</a></p>
 
 <ol start="10">
-<li>Forward RL 的本质是结合预训练 Loss 和重要性采样，拟合一个经过 Reward Tilt 的 Endpoint 分布。</li>
+<li>Forward RL 将预训练 Loss 与重要性采样相结合，来拟合经过 Reward Tilt 的 Endpoint 分布。</li>
 <li>这一目标不可避免地引入了一个前向–反向一致性力（Consistency Force），仅这一股力就可以导致 Reward 崩溃。</li>
 <li>DiffusionNFT 的正负双分支和 Reward Centering 有助于在跨样本聚合时抵消这股力，但由于每个 state 下重要性采样的归一化因子很难估计，我们很难在每个 state 上将这股力完全抵消。</li>
 <li>线性重新加噪可能导致训练和推理时的 state 分布不一致。</li>
 <li>在合理的 Loss 设计下，连续空间中 Off-policy 和 On-policy RL 最本质的区别是恢复力（Restoration），即将模型拉回 Old Policy 的力。</li>
-<li>恢复力在抵消危险梯度的同时，也会抵消 Reward-improving Gradient，因此能够稳定训练，但也可能牺牲学习效率。</li>
+<li>恢复力既会抵消危险梯度，也会抵消 Reward-improving Gradient，因此它可以稳定训练，却也可能减慢学习速度。</li>
 </ol>
 
 <p><strong>四、Mixed Forward-Reverse RL</strong> <a href="#zh-art-longrun">§3.3</a>、<a href="#zh-nft-art-tradeoff">§3.3.3</a>、<a href="#zh-art-flash">§3.4</a></p>
 
 <ol start="16">
-<li>DiffusionART 在梯度聚合之前就消除了一致性力，代价是用边际分布近似条件分布，给 guidance 引入了偏差（Conditional–Marginal Bias）。</li>
-<li>每轮 Rollout 进行两次更新，可以引入一股在单样本梯度响应率和模型漂移（Drift）两个层面都能自适应的恢复力，显著减弱这一偏差的影响，也就不必再手动调节 EMA 的恢复强度。</li>
+<li>DiffusionART 在梯度聚合之前就消除了一致性力，代价是在 guidance 中引入了条件分布与边际分布之间的偏差（Conditional–Marginal Bias）。</li>
+<li>每轮 Rollout 进行两次更新，可以引入一股在单样本梯度响应率和模型漂移（Drift）两方面都能自适应的恢复力，从而在无需调节 EMA 恢复强度的情况下，显著减弱这一偏差的影响。</li>
 <li>模型越偏离线性重新加噪所要求的前向一致性，Forward RL 就越可能破坏模型已有的能力。少步蒸馏后的模型就是一个很重要的例子。</li>
 </ol>
 
