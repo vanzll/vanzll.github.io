@@ -1,8 +1,8 @@
 ---
 layout: research-post
-title: Scaling Reinforcement Learning for Visual Generation
-title_zh: Scaling Reinforcement Learning for Visual Generation
-title_en: Scaling Reinforcement Learning for Visual Generation
+title: "Scaling Diffusion RL: Observations, Insights, and Recipes"
+title_zh: "Scaling Diffusion RL: Observations, Insights, and Recipes"
+title_en: "Scaling Diffusion RL: Observations, Insights, and Recipes"
 description: Observations, insights, and recipes for scaling diffusion reinforcement learning.
 permalink: "/blog/diffusion-rl/"
 lang: en
@@ -34,9 +34,9 @@ doi: '10.5281/zenodo.25287949'
 description_en: Observations, insights, and recipes for scaling diffusion reinforcement learning.
 image: "/assets/blog/diffusion-rl/force_overview.png"
 bibtex: |
-  @misc{wan2026scalingvisualgeneration,
+  @misc{wan2026scalingdiffusionrl,
     author = {Zhenglin Wan},
-    title = {Scaling Reinforcement Learning for Visual Generation},
+    title = {Scaling Diffusion RL: Observations, Insights, and Recipes},
     year = {2026},
     publisher = {Zenodo},
     version = {1.1},
