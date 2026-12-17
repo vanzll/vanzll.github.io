@@ -11,11 +11,11 @@
 <p><strong>一、连续空间策略优化的心智模型</strong> <a href="#zh-target">§1</a>、<a href="#zh-force-competition-role">§4.1</a>、<a href="#zh-force-comparison">§4.2</a></p>
 
 <ol start="1">
-<li>Signed MSE 是连续空间策略优化算法的通用训练接口，MSE target 只是梯度提供者，而非真正希望拟合到达的终点。</li>
-<li>单样本响应率（Per-state Response）是不同算法的不同力之间最具有区分度的量。</li>
-<li>力和梯度都是矢量，满足矢量加法，可以进行矢量分解。</li>
-<li>相对尺度决定了不同力之间的竞争以及合力的方向，进而影响算法的训练行为。</li>
-<li>调节 KL 系数时，应该比较 KL 和 Policy Loss 各自的聚合梯度，而不是 Loss 数值。</li>
+<li>Signed MSE 是连续空间策略优化的通用训练接口：MSE target 提供的是一股力，而非真正希望拟合到达的终点。这股力会转化为参数梯度。</li>
+<li>单样本梯度响应率（Per-state Gradient Response）最能体现不同算法产生的力之间的差异。</li>
+<li>力和梯度都是矢量，可以相加，也可以分解，这让我们更容易分析算法的训练行为。</li>
+<li>相对尺度决定了不同力如何竞争、合力指向哪里，这是影响算法训练行为的关键。</li>
+<li>调节相互竞争的力（比如调 KL 系数）时，应该比较它们各自的聚合梯度，而不是 Loss 数值。</li>
 </ol>
 
 <p><strong>二、Reverse RL：信用分配与 Timestep Selection</strong> <a href="#zh-detail-5">§2.3</a>、<a href="#zh-detail-6">§2.4</a>、<a href="#zh-detail-7">§2.5</a></p>
@@ -24,7 +24,7 @@
 <li>去噪 MDP 是一个特殊的 MDP：去噪时间步能够为我们提供关于 Prompt-group Baseline 估计误差的先验，而这个误差直接影响信用分配的准确性。</li>
 <li>得益于参数共享，只训练少数时间步，也可以让其他所有时间步受益。</li>
 <li>Flow-GRPO-Fast 系统性地提高训练效率的原因是：利用上述先验，训练 Action Credit 更明确的位置，让 Reward-improving Gradient 在聚合梯度中占据更大的份额，并通过参数共享惠及所有时间步。</li>
-<li>尤其在视频生成任务中，信用分配问题非常显著，使得训练时间步的选择成为一个非常敏感的超参数，需要手动调参，否则 Reward 往往很难上升。</li>
+<li>Flow-GRPO-Fast 对训练时间步的选择非常敏感，尤其是在视频生成任务中。不手动调参，Reward 往往很难上升。</li>
 </ol>
 
 <p><strong>三、Forward RL：Endpoint Regression、双分支与恢复力</strong> <a href="#zh-detail-8">§3.1</a>、<a href="#zh-detail-9">§3.2.1</a>、<a href="#zh-nft-centering">§3.2.2</a>、<a href="#zh-nft-restoration-role">§3.2.3</a></p>
@@ -32,18 +32,18 @@
 <ol start="10">
 <li>Forward RL 的本质是结合预训练 Loss 和重要性采样，拟合一个经过 Reward Tilt 的 Endpoint 分布。</li>
 <li>这一目标不可避免地引入了一个前向–反向一致性力（Consistency Force），仅这一股力就可以导致 Reward 崩溃。</li>
-<li>DiffusionNFT 的正负双分支和 Reward Centering 试图在跨样本聚合时抵消这股力，但由于难以估计每个 State 下的一致性力或者重要性采样的归一化分母，所以很难在每个 State 上将一致性力完全抵消。</li>
-<li>前向RL训练时重新加噪得到的 state，和模型推理时实际经过的 state，来自不同的分布，会形成“训推不一致”。</li>
-<li>在合理的 MSE Loss API下，连续空间中 Off-policy 和 On-policy RL 最本质的区别是恢复力（Restoration），即将模型拉回 Old Policy 的力。</li>
+<li>DiffusionNFT 的正负双分支和 Reward Centering 有助于在跨样本聚合时抵消这股力，但由于每个 state 下重要性采样的归一化因子很难估计，我们很难在每个 state 上将这股力完全抵消。</li>
+<li>线性重新加噪可能导致训练和推理时的 state 分布不一致。</li>
+<li>在合理的 Loss 设计下，连续空间中 Off-policy 和 On-policy RL 最本质的区别是恢复力（Restoration），即将模型拉回 Old Policy 的力。</li>
 <li>恢复力在抵消危险梯度的同时，也会抵消 Reward-improving Gradient，因此能够稳定训练，但也可能牺牲学习效率。</li>
 </ol>
 
 <p><strong>四、Mixed Forward-Reverse RL</strong> <a href="#zh-art-longrun">§3.3</a>、<a href="#zh-nft-art-tradeoff">§3.3.3</a>、<a href="#zh-art-flash">§3.4</a></p>
 
 <ol start="16">
-<li>DiffusionART 在梯度聚合之前就消除了一致性力，代价是用 prompt 级的边际协方差近似每个 state 的条件协方差，在 guidance 中引入了 Conditional–Marginal Bias，但这个bias的稳定性更容易被恢复力控制。</li>
-<li>每轮 Rollout 简单地进行两次更新，就能产生在单样本响应率和模型漂移（Drift）两个层面都具有自适应性的恢复力，显著减弱这一 Bias 的影响，并免去对 EMA 恢复强度的调参。</li>
-<li>模型越偏离前向一致性，前向RL越可能破坏已有能力，ART 的优势也越明显。少步蒸馏模型就是一个很重要的场景。</li>
+<li>DiffusionART 在梯度聚合之前就消除了一致性力，代价是用边际分布近似条件分布，给 guidance 引入了偏差（Conditional–Marginal Bias）。</li>
+<li>每轮 Rollout 进行两次更新，可以引入一股在单样本梯度响应率和模型漂移（Drift）两个层面都能自适应的恢复力，显著减弱这一偏差的影响，也就不必再手动调节 EMA 的恢复强度。</li>
+<li>模型越偏离线性重新加噪所要求的前向一致性，Forward RL 就越可能破坏模型已有的能力。少步蒸馏后的模型就是一个很重要的例子。</li>
 </ol>
 
 <div hidden="hidden" data-box-end="takeaways"></div>

@@ -11,11 +11,11 @@
 <p><strong>I. A mental model for continuous-space policy optimization</strong> <a href="#en-target">§1</a>, <a href="#en-force-competition-role">§4.1</a>, <a href="#en-force-comparison">§4.2</a></p>
 
 <ol start="1">
-<li>Signed MSE gives continuous-space policies a common training API: the target supplies a gradient, not a destination.</li>
-<li>Per-state response is the quantity that most clearly distinguishes the forces produced by different algorithms.</li>
-<li>Forces and gradients are vectors: they add and can be decomposed.</li>
-<li>Relative scale governs how forces compete and determines the direction of the resultant force, shaping how an algorithm behaves.</li>
-<li>Tune KL by comparing aggregate KL and policy gradients, not losses.</li>
+<li>Signed MSE gives continuous-space policies a common training API: the target supplies a force, not a destination. The force converts to gradient.</li>
+<li>Per-state gradient response is the quantity that most clearly distinguishes the forces produced by different algorithms.</li>
+<li>Forces and gradients are vectors: they add and can be decomposed to largely help analysis of algorithm behavior.</li>
+<li>Relative scale governs how forces compete and determines the direction of the resultant force, which is key to affecting algorithmic behaviors.</li>
+<li>To tune competing forces (such as KL term), compare aggregate gradients, not loss values.</li>
 </ol>
 
 <p><strong>II. Reverse RL: action credit and timestep selection</strong> <a href="#en-detail-5">§2.3</a>, <a href="#en-detail-6">§2.4</a>, <a href="#en-detail-7">§2.5</a></p>
@@ -24,7 +24,7 @@
 <li>The denoising MDP is special: the timestep gives us a prior on the error of the prompt-group baseline, which directly affects how accurately we assign credit.</li>
 <li>Thanks to parameter sharing, training just a few timesteps can benefit all the others.</li>
 <li>Flow-GRPO-Fast systematically improves efficiency by using this prior to train where action credit is clearer, giving reward-improving gradients a larger share of the aggregate gradient and spreading the gains across all timesteps through shared parameters.</li>
-<li>Credit assignment is especially difficult in video generation, making timestep selection so sensitive that reward often fails to improve without manual tuning.</li>
+<li>Flow-GRPO-Fast is very sensitive to training timestep selection, especially in video tasks. The reward often fails to improve without manual tuning.</li>
 </ol>
 
 <p><strong>III. Forward RL: endpoint regression, dual branches, and restoration</strong> <a href="#en-detail-8">§3.1</a>, <a href="#en-detail-9">§3.2.1</a>, <a href="#en-nft-centering">§3.2.2</a>, <a href="#en-nft-restoration-role">§3.2.3</a></p>
@@ -32,18 +32,18 @@
 <ol start="10">
 <li>Forward RL combines the pretraining loss with importance sampling to fit a reward-tilted endpoint distribution.</li>
 <li>This objective inevitably introduces a forward–reverse consistency force that alone can drive reward to collapse.</li>
-<li>DiffusionNFT’s two branches and reward centering help cancel this force across samples. Exact cancellation at each state is difficult because neither the consistency force nor the state-specific importance sampling normalizer is easy to estimate.</li>
-<li>Forward RL trains on re-noised states whose distribution differs from that of the states visited at inference, creating a training–inference mismatch.</li>
-<li>With the right MSE loss API, the fundamental difference between off-policy and on-policy RL in continuous space is restoration: a pull back toward the old policy.</li>
+<li>DiffusionNFT’s two branches and reward centering help cancel this force across samples, but exact cancellation at each state is difficult because the state-specific importance sampling normalizer is hard to estimate.</li>
+<li>Linear re-noising can create a mismatch between the state distributions at training and inference.</li>
+<li>With the right loss, the fundamental difference between off-policy and on-policy RL in continuous space is restoration: a pull back toward the old policy.</li>
 <li>Restoration can stabilize training yet slow learning by countering both dangerous and reward-improving gradients.</li>
 </ol>
 
-<p><strong>IV. Mixed forward-reverse RL</strong> <a href="#en-art-longrun">§3.3</a>, <a href="#en-nft-art-tradeoff">§3.3.3</a>, <a href="#en-art-flash">§3.4</a></p>
+<p><strong>IV. Mixed Forward-Reverse RL</strong> <a href="#en-art-longrun">§3.3</a>, <a href="#en-nft-art-tradeoff">§3.3.3</a>, <a href="#en-art-flash">§3.4</a></p>
 
 <ol start="16">
-<li>DiffusionART removes the consistency force before aggregation at the cost of a conditional–marginal bias: it uses one prompt-level covariance in place of each state’s conditional covariance. Restoration can more readily control the instability this bias introduces.</li>
-<li>Two updates per rollout make restoration adaptive in both per-state response and drift, substantially reducing the impact of this bias without having to tune EMA restoration strength.</li>
-<li>The further a model departs from forward consistency, the greater the risk that forward RL will damage existing capabilities and the clearer ART’s advantage becomes. Few-step distilled models are a particularly important example.</li>
+<li>DiffusionART removes the consistency force before aggregation at the cost of a conditional–marginal bias in its guidance.</li>
+<li>Two updates per rollout can introduce restoration which is adaptive in both per-state gradient response and drift, substantially reducing the impact of this bias without having to tune EMA restoration strength.</li>
+<li>The further a model is away from forward consistency under linear re-noising, the more likely forward RL is to damage its existing capabilities. Few-step distilled models are a particularly important example.</li>
 </ol>
 
 <div hidden="hidden" data-box-end="takeaways"></div>
