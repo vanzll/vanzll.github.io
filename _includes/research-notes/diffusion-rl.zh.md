@@ -1,3 +1,5 @@
+<p><em>这篇 blog 和我们的论文《<a href="https://arxiv.org/abs/2612.26994">Supercharging Visual Generation: Observations, Insights, and Recipes for Scaling Diffusion Reinforcement Learning</a>》讲的是同一组实验和洞见。这里我们侧重讲实验背后的直觉，以及这些直觉在实践中怎么用。更详细的公式推导和实验设置可以看论文。</em></p>
+
 <p>这篇 blog 关注 diffusion / flow-matching models：以视觉生成为场景，理解这类连续时间生成模型的策略优化，探索高效、稳定的训练配方 （下文把这类基于奖励的优化统称为 <strong>Diffusion RL）</strong>。从奖励信号怎样变成模型更新出发，常见方法可以分成三类：</p>
 
 <ol><li><strong>基于反向过程的 RL</strong>，如 <a href="https://arxiv.org/abs/2505.05470">Flow-GRPO</a>：把去噪过程看成一串 action，用生成结果的 reward 来指导这些 action 的策略更新。</li><li><strong>基于前向过程的 RL</strong>，如 <a href="https://arxiv.org/abs/2509.16117">DiffusionNFT</a>：给生成结果打分，再对它们加噪，把奖励反馈转成前向过程上的回归训练。</li><li><strong>通过奖励模型反传梯度</strong>，如 <a href="https://arxiv.org/abs/2304.05977">ReFL</a>：让奖励梯度穿过生成过程，直接指导模型更新。</li></ol>

@@ -43,6 +43,17 @@ bibtex: |
     doi = {10.5281/zenodo.25287949},
     url = {https://vanzll.github.io/blog/diffusion-rl/}
   }
+paper_arxiv: "2612.26994"
+paper_bibtex: |
+  @misc{wan2026superchargingvisualgenerationobservations,
+    title={Supercharging Visual Generation: Observations, Insights, and Recipes for Scaling Diffusion Reinforcement Learning},
+    author={Zhenglin Wan and Jiayu Chen and Weijia Mao and Pengfei Zhou and Wangbo Zhao and Fangyuan Kong and Pengfei Wan and Kun Gai and Yang You},
+    year={2026},
+    eprint={2612.26994},
+    archivePrefix={arXiv},
+    primaryClass={cs.LG},
+    url={https://arxiv.org/abs/2612.26994},
+  }
 ---
 <div data-language-panel="zh" lang="zh-CN" hidden>
 {% capture chinese %}{% include research-notes/diffusion-rl.zh.md %}{% endcapture %}

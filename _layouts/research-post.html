@@ -27,21 +27,46 @@ layout: research
     {% if page.cover_caption %}<figcaption>{{ page.cover_caption | escape }}</figcaption>{% endif %}
   </figure>
   {% endif %}
+  {% assign show_citations = false %}
+  {% if page.bibtex and page.draft != true or page.paper_bibtex %}
+    {% assign show_citations = true %}
+  {% endif %}
   <div class="article-grid">
     {% if page.toc %}
     <nav class="article-toc" aria-label="Table of contents">
-      <ol><li><a href="#introduction"{% if page.bilingual %} data-i18n data-zh="导读" data-en="Overview"{% endif %}>{% if page.bilingual %}{% if page.lang == 'en' %}Overview{% else %}导读{% endif %}{% else %}Introduction{% endif %}</a></li>{% for item in page.toc %}<li><a href="#{% if page.bilingual %}{% if page.lang == 'en' %}en-{% else %}zh-{% endif %}{% endif %}{{ item.id }}"{% if page.bilingual %} data-section-key="{{ item.id }}" data-i18n data-zh="{{ item.title }}" data-en="{{ item.title_en }}"{% endif %}>{% if page.bilingual and page.lang == 'en' %}{{ item.title_en }}{% else %}{{ item.title }}{% endif %}</a></li>{% endfor %}{% if page.bibtex and page.draft != true %}<li><a href="#citation">Citation</a></li>{% endif %}</ol>
+      <ol><li><a href="#introduction"{% if page.bilingual %} data-i18n data-zh="导读" data-en="Overview"{% endif %}>{% if page.bilingual %}{% if page.lang == 'en' %}Overview{% else %}导读{% endif %}{% else %}Introduction{% endif %}</a></li>{% for item in page.toc %}<li><a href="#{% if page.bilingual %}{% if page.lang == 'en' %}en-{% else %}zh-{% endif %}{% endif %}{{ item.id }}"{% if page.bilingual %} data-section-key="{{ item.id }}" data-i18n data-zh="{{ item.title }}" data-en="{{ item.title_en }}"{% endif %}>{% if page.bilingual and page.lang == 'en' %}{{ item.title_en }}{% else %}{{ item.title }}{% endif %}</a></li>{% endfor %}{% if show_citations %}<li><a href="#citation">Citation</a></li>{% endif %}</ol>
     </nav>
     {% endif %}
     <article id="introduction" class="article-body" data-math="{{ page.math }}">
       {{ content }}
-      {% if page.bibtex and page.draft != true %}
+      {% if show_citations %}
       <section id="citation" class="citation-section" aria-labelledby="citation-title">
         <h2 id="citation-title">Citation</h2>
-        {% if page.doi %}<p>DOI: <a href="https://doi.org/{{ page.doi | escape }}">{{ page.doi | escape }}</a></p>{% endif %}
-        <div class="citation-toolbar"><span>BibTeX</span><button type="button" data-copy="citation-bibtex" aria-label="Copy BibTeX" title="Copy BibTeX"><img src="{{ '/assets/vendor/lucide/copy.svg' | relative_url }}" alt="" width="18" height="18"><span class="copy-label">Copy</span></button></div>
-        <pre><code id="citation-bibtex">{{ page.bibtex | escape }}</code></pre>
-        <p class="copy-status" role="status" aria-live="polite"></p>
+        {% if page.paper_bibtex %}
+        <p data-i18n data-en="If you find our insights useful, please consider citing our blog and insight paper." data-zh="如果这些洞见对你有帮助，欢迎引用我们的博客和论文。">{% if page.lang == 'en' %}If you find our insights useful, please consider citing our blog and insight paper.{% else %}如果这些洞见对你有帮助，欢迎引用我们的博客和论文。{% endif %}</p>
+        {% endif %}
+        {% assign sources = 'bibtex,paper_bibtex' | split: ',' %}
+        {% for source in sources %}
+          {% unless page[source] %}{% continue %}{% endunless %}
+          {% if source == 'bibtex' %}
+            {% assign code_id = 'citation-bibtex' %}
+            {% assign label = 'Blog' %}
+          {% else %}
+            {% assign code_id = 'paper-bibtex' %}
+            {% assign label = 'Paper' %}
+          {% endif %}
+          <div class="citation-entry">
+            <div class="citation-toolbar">
+              <span><strong>{{ label }}</strong> · BibTeX
+              {% if source == 'bibtex' and page.doi %} · <a href="https://doi.org/{{ page.doi | escape }}">DOI: {{ page.doi | escape }}</a>
+              {% elsif source == 'paper_bibtex' and page.paper_arxiv %} · <a href="https://arxiv.org/abs/{{ page.paper_arxiv | escape }}">arXiv:{{ page.paper_arxiv | escape }}</a>{% endif %}
+              </span>
+              <button type="button" data-copy="{{ code_id }}" aria-label="Copy {{ label }} BibTeX" title="Copy {{ label }} BibTeX"><img src="{{ '/assets/vendor/lucide/copy.svg' | relative_url }}" alt="" width="18" height="18"><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code id="{{ code_id }}">{{ page[source] | escape }}</code></pre>
+            <div class="copy-status" role="status" aria-live="polite"></div>
+          </div>
+        {% endfor %}
       </section>
       {% endif %}
     </article>

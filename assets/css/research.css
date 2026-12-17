@@ -166,6 +166,8 @@ button { color: inherit; }
 .article-body pre { background: #f3f3f2; padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.4; border-radius: 6px; }
 .article-body code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: .85em; }
 .citation-toolbar { display: flex; justify-content: space-between; align-items: center; font-family: var(--sans); font-size: 13px; }
+.citation-entry pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.citation-entry code { white-space: inherit; }
 .citation-toolbar button { display: inline-flex; align-items: center; border: 0; background: transparent; cursor: pointer; padding: 8px; }
 .copy-label { display: none; }
 .copy-status { font-family: var(--sans); font-size: 13px; color: var(--muted); min-height: 20px; }

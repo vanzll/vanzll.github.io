@@ -132,13 +132,13 @@
   document.querySelectorAll('[data-copy]').forEach(button => {
     button.addEventListener('click', async () => {
       const text = document.getElementById(button.dataset.copy)?.textContent;
-      const status = document.querySelector('.copy-status');
+      const status = button.closest('.citation-entry')?.querySelector('.copy-status');
       if (!text || !status) return;
       try {
         await navigator.clipboard.writeText(text);
         status.textContent = 'Citation copied.';
       } catch {
-        status.textContent = 'Copy unavailable. Select the BibTeX text below.';
+        status.textContent = 'Copy unavailable. Select the BibTeX text above.';
       }
     });
   });
