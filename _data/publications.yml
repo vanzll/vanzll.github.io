@@ -17,6 +17,19 @@ main:
       - name: HF model
         url: https://huggingface.co/collections/vanzl/diffusionart
 
+  - title: "Supercharging Visual Generation: Observations, Insights, and Recipes for Scaling Diffusion Reinforcement Learning"
+    representative: true
+    authors: "<strong>Zhenglin Wan</strong>*, Jiayu Chen*, Weijia Mao, Pengfei Zhou, Wangbo Zhao, Fangyuan Kong, Pengfei Wan, Kun Gai, Yang You"
+    conference_short: Preprint
+    conference: arXiv, 2026
+    paper: https://arxiv.org/abs/2612.26994
+    code: https://github.com/vanzll/DiffusionART
+    website: "https://vanzll.github.io/blog/diffusion-rl/"
+    image: "/assets/blog/diffusion-rl/force_overview.png"
+    image_width: 2400
+    image_height: 864
+    intro: "Why can training fewer denoising steps improve learning? We trace how gradients compete in diffusion RL and derive practical recipes for efficient, stable training."
+
   - title: "CaveAgent: Transforming LLMs into Stateful Runtime Operators"
     authors: "Maohao Ran*, <strong>Zhenglin Wan</strong>*, Cooper Lin, (etc..) , Bo An, Yike Guo, Jun Song"
     conference_short: Technical Report
