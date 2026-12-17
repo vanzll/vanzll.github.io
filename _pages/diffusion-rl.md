@@ -1,8 +1,8 @@
 ---
 layout: research-post
-title: "Scaling Diffusion RL: Observations, Insights, and Recipes"
-title_zh: "Scaling Diffusion RL: Observations, Insights, and Recipes"
-title_en: "Scaling Diffusion RL: Observations, Insights, and Recipes"
+title: "Scaling Diffusion Reinforcement Learning: Observations, Insights, and Recipes"
+title_zh: "Scaling Diffusion Reinforcement Learning: Observations, Insights, and Recipes"
+title_en: "Scaling Diffusion Reinforcement Learning: Observations, Insights, and Recipes"
 description: Observations, insights, and recipes for scaling diffusion reinforcement learning.
 permalink: "/blog/diffusion-rl/"
 lang: en
@@ -36,7 +36,7 @@ image: "/assets/blog/diffusion-rl/force_overview.png"
 bibtex: |
   @misc{wan2026scalingdiffusionrl,
     author = {Zhenglin Wan},
-    title = {Scaling Diffusion RL: Observations, Insights, and Recipes},
+    title = {Scaling Diffusion Reinforcement Learning: Observations, Insights, and Recipes},
     year = {2026},
     publisher = {Zenodo},
     version = {1.1},
