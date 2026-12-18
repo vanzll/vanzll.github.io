@@ -28,7 +28,7 @@ main:
     image: "/assets/papers/supercharging-cover.png"
     image_width: 1440
     image_height: 1008
-    intro: "Insights and recipes for scaling diffusion RL for visual generation and beyond: train on fewer denoising steps without sacrificing quality."
+    intro: "Dive deeply into various diffusion RL paradigms. Insights about how they work, why they fail, and how they stably scale."
 
   - title: "CaveAgent: Transforming LLMs into Stateful Runtime Operators"
     authors: "Maohao Ran*, <strong>Zhenglin Wan</strong>*, Cooper Lin, (etc..) , Bo An, Yike Guo, Jun Song"
