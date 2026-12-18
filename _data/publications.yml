@@ -2,8 +2,8 @@ main:
   - title: "DiffusionART: Efficient, Stable and Scalable Reinforcement of Diffusion Models"
     representative: true
     authors: "<strong>Zhenglin Wan</strong>, Jiayu Chen, Zhengfeiyang Zhang, Pengfei Zhou, Wangbo Zhao, Fangyuan Kong, Pengfei Wan, Kun Gai, Yang You"
-    conference_short: Preprint
-    conference: arXiv, 2026
+    conference_short: ICLR 2027
+    conference: Fifteenth International Conference on Learning Representations
     paper: https://arxiv.org/abs/2610.12572
     code: https://github.com/vanzll/DiffusionART
     github_stars: "vanzll/DiffusionART"
@@ -25,10 +25,10 @@ main:
     paper: https://arxiv.org/abs/2612.26994
     code: https://github.com/vanzll/DiffusionART
     website: "https://vanzll.github.io/blog/diffusion-rl/"
-    image: "/assets/blog/diffusion-rl/force_overview.png"
-    image_width: 2400
-    image_height: 864
-    intro: "Why can training fewer denoising steps improve learning? We trace how gradients compete in diffusion RL and derive practical recipes for efficient, stable training."
+    image: "/assets/papers/supercharging-cover.png"
+    image_width: 1440
+    image_height: 1008
+    intro: "Insights and recipes for scaling diffusion RL for visual generation and beyond: train on fewer denoising steps without sacrificing quality."
 
   - title: "CaveAgent: Transforming LLMs into Stateful Runtime Operators"
     authors: "Maohao Ran*, <strong>Zhenglin Wan</strong>*, Cooper Lin, (etc..) , Bo An, Yike Guo, Jun Song"
