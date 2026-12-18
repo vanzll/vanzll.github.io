@@ -20,7 +20,7 @@ main:
   - title: "Supercharging Visual Generation: Observations, Insights, and Recipes for Scaling Diffusion Reinforcement Learning"
     representative: true
     authors: "<strong>Zhenglin Wan</strong>*, Jiayu Chen*, Weijia Mao, Pengfei Zhou, Wangbo Zhao, Fangyuan Kong, Pengfei Wan, Kun Gai, Yang You"
-    conference_short: Preprint
+    conference_short: Report
     conference: arXiv, 2026
     paper: https://arxiv.org/abs/2612.26994
     code: https://github.com/vanzll/DiffusionART
