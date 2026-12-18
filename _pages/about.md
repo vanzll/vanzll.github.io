@@ -77,7 +77,7 @@ I love intellectual games in my spare time: I am a 17-years chess player as *Nat
 <div class="news" markdown="1">
 <div class="scroll-window" markdown="1" tabindex="0" role="region" aria-label="News" data-visible-items="9">
 - *2026.12* &nbsp;🎉 [**DiffusionART**](https://arxiv.org/abs/2610.12572) has been accepted to **ICLR 2027**. See you in SF!
-- *2026.12* &nbsp;🔥 We released our [insight and recipe report](https://arxiv.org/abs/2612.26994) and [blog](/blog/diffusion-rl/) on scaling diffusion RL for visual generation.
+- *2026.12* &nbsp;🔥 We released our [report](https://arxiv.org/abs/2612.26994) and [blog](/blog/diffusion-rl/) on scaling diffusion RL for visual generation. We hope these insights and recipes could inspire future research and help with industrial applications.
 - *2026.11* &nbsp;🎉 I am invited to give a talk at TSAIL group at Tsinghua University.
 - *2026.10* &nbsp;🔥 **DiffusionART** is released: a highly efficient and stable algorithm for diffusion post-training in Visual Generation ([[Paper]](https://arxiv.org/abs/2610.12572), [[Project]](https://vanzll.github.io/diffusionart-project/), [[Code]](https://github.com/vanzll/DiffusionART), [[机器之心]](https://mp.weixin.qq.com/s/i7VJo2lvycS6jppsJMcWjQ)).
 - *2026.01*  &nbsp;🎉🎉 [Cave-Agent](https://arxiv.org/abs/2601.01569) is open-sourced: an object-oriented coding agentic framework with superior token-efficiency, empowering the agentic AI system being built by the Hong Kong Government.
