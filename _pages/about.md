@@ -59,14 +59,14 @@ redirect_from:
 
 I am Zhenglin Wan (万政霖), a CS Ph.D. student at [HPC-AI Lab](https://ai.comp.nus.edu.sg/) at National University of Singapore (NUS), advised by [Prof. Yang You](https://www.comp.nus.edu.sg/~youy/). Before that, I received my B.Sc (with highest honor) in Statistics and Data Science from The Chinese University of Hong Kong (CUHK).
 
-My research is driven by a genuine intellectual curiosity to understand the underlying principles, intuitions, and failure modes of machine learning methodologies, with the ultimate goal of addressing fundamental challenges in machine learning that emerge from real-world problems faced by industry. Based on this principle, I am recently working on Multi-modal understanding & generation and RL Post-training. Particularly:
+My research is driven by a genuine intellectual curiosity to understand the underlying principles, intuitions, and failure modes of machine learning methodologies, with the ultimate goal of addressing fundamental challenges in machine learning that emerge from real-world problems faced by industry. Based on this principle, I am recently working on:
 
 - RL post-training on continuous-space generative models (such as diffusion model)
 - Unified AR-based understanding & reasoning and Diffusion-based Generation, with the RL-post-training paradigm of such systems
 - Long-horizon agents. Such as coding agent, agentic VLA and agentic Video Generation.
 - Agentic Unified Model, as world models for Physical AI.
 
-I love intellectual games in my spare time: I am a 17-years chess player as *National Chess Athlete* in China, and have won the 1-st prize in Chinese Mathematics Olympiad (CMO)-1st round by 1.5-year's part-time self-training. For academic discussion and collaboration, please don't hesitate to reach out to me via email!
+I love intellectual games: I am a 17-years chess player as *National Chess Athlete* in China, and have won the 1-st prize in Chinese Mathematics Olympiad (CMO)-1st round by 1.5-year's part-time self-training. For discussion and collaboration, please don't hesitate to reach out to me via email.
  
 
 
