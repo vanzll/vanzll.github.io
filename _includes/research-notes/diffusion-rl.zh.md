@@ -814,7 +814,7 @@ d_i\approx J_i\Delta\theta,\qquad
 
 <h4 id="zh-nft-art-tradeoff">3.3.3 比较 NFT 和 ART 的优劣，以及它们的适用场景</h4>
 
-<p><strong>ART 的局限。</strong> 它用同一个 prompt 下所有 endpoint 估计出的协方差（global），近似给定每个 <span class="math">\(x_t\)</span> 的条件协方差（conditional）。两者的差距就是 <strong>Global–Conditional Covariance Gap</strong>。这个 bias 很容易用 adaptive restoration 完全控制，但仍然会挤占 reward-improving 梯度在总梯度中的一部分份额。</p>
+<p><strong>ART 的局限。</strong> 它用同一个 prompt 下所有 endpoint 估计出的协方差（global），近似给定每个 <span class="math">\(x_t\)</span> 的条件协方差（conditional）。两者的差距就是 <strong>Global–Conditional Covariance Gap</strong>。这个 bias 的稳定性很容易用 adaptive restoration 完全控制，但仍然会挤占 reward-improving 梯度在总梯度中的一部分份额。</p>
 
 <p><strong>NFT 则相反。</strong> 回看<a href="#eq-zh-nft-mean-forces">双分支的分解</a>，NFT 保留了每个 state 自己的 reward covariance，却也引入了另一项偏差：重新加噪定义的理想速度 <span class="math">\(v_f(s)\)</span> 和模型实际去噪的速度 <span class="math">\(v_{\rm old}(s)\)</span> 在 post-train 场景下往往不相同（<strong>Forward–Reverse Consistency Gap</strong>）。如果两者完全一致，NFT 的 guidance 就没有这项偏差。差距越大，NFT 的一致性力就越可能打坏模型已有的能力。</p>
 
@@ -889,7 +889,7 @@ v_{\rm fwd}^{\rm old}(\epsilon,1,c)
 </ol>
 <strong>实践配方 · DiffusionART</strong>
 <ol>
-<li>推荐用 Flash，保留完整 rollout，在噪声水平 <span class="math">\([0.95,1]\)</span> 随机抽两步训练。更新成本大幅降低，reward 提升相近。在我们的实验里，即使只训 <span class="math">\(t=1\)</span>，学习速度和稳定性也相近，只是上限略低。</li>
+<li>推荐用 DiffusionART-Flash，保留完整 rollout，在噪声水平 <span class="math">\([0.95,1]\)</span> 随机抽两步训练。更新成本大幅降低，reward 提升效率和稳定性相近。DiffusionART算法不需要刻意调参。</li>
 <li>缓存反向 rollout 的速度，训练时直接复用，避免第二次更新时为每个 state 额外做一次旧模型 forward。</li>
 <li>Prompt 数量很重要。把 rollout 拆成两批时，在每个 prompt 内按轨迹拆，让两个 minibatch 都保留完整的 prompt 覆盖。</li>
 </ol></blockquote>
@@ -920,11 +920,11 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 <blockquote id="zh-detail-11"><strong>Insight：什么时候一股力的强弱才重要？</strong> 回到我们的心智模型，贯穿全文的是两个问题：每股力有多强？它们如何竞争？正如<a href="#zh-detail-2">讨论相对尺度时</a>看到的，当一股力和另一股力发生竞争时，它的强弱才格外重要。下面看两个实际的例子。</blockquote>
 
 <h3 id="zh-force-competition-role">4.1 如何调节 DiffusionNFT 的 β？</h3>
-<p>在 DiffusionNFT 中，<span class="math">\(\beta\)</span> 控制 guidance 的尺度。看一个令人费解的实验：关掉 EMA，这样只有在第二次更新时才会产生恢复力。我们分别在每轮更新一次和两次的情况下改变 <span class="math">\(\beta\)</span>。只更新一次，reward 上升速度几乎没变。更新两次，差别就很大了：<span class="math">\(\beta=0.1\)</span> 比 <span class="math">\(\beta=1\)</span> 学得快得多，但也更不稳定（<a href="#zh-force-competition">图 12A</a>）。</p>
+<p>在 DiffusionNFT 中，<span class="math">\(\beta\)</span> 控制 guidance 的尺度。看一个令人费解的实验：关掉 EMA，这样只有在第二次更新时才会产生恢复力。我们分别在每轮更新一次和两次的情况下改变 <span class="math">\(\beta\)</span>。如果每次rollout只更新一次，两种setting下的reward 上升速度几乎没变；如果每次rollout更新两次（第二次更新是off-policy的），差别就很大了：<span class="math">\(\beta=0.1\)</span> 比 <span class="math">\(\beta=1\)</span> 学得快得多，但也更不稳定（<a href="#zh-force-competition">图 12A</a>）。</p>
 
 <figure class="figure-compact insight-plot figure-wide" id="zh-force-competition" data-figure="force_competition" data-paper-figure="9"><img src="/assets/blog/diffusion-rl/insight-1215-fig9.png" width="2340" height="750" alt="第一次更新的位移相近，第二次更新的梯度竞争不同" loading="lazy"><figcaption>图 12　A：每轮一次更新（实线）和两次不重叠更新（虚线）的 train OCR，横轴为 optimizer step。B：第一次更新后速度变化的 MSE，以及第二次更新时恢复梯度与 guidance 梯度的模长比。</figcaption></figure>
 
-<p><strong>为什么多更新一次，β 的作用就变了？</strong> 把<a href="#eq-zh-nft-three-force">三股力的分解</a>同除以 <span class="math">\(2\beta^2\)</span>：</p>
+<p><strong>为什么每次rollout多更新一次模型，β 的作用就变了？</strong> 因为off-policy会带来restoration恢复力，从而带来恢复力和reward guidance力的竞争，把绝对尺度变成相对尺度。把<a href="#eq-zh-nft-three-force">三股力的分解</a>同除以 <span class="math">\(2\beta^2\)</span>：</p>
 
 <div class="math" data-equation="mirror-relative-scale" data-paper-equation="26">
 \[
@@ -945,8 +945,8 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 </details>
 
 <h3 id="zh-force-comparison">4.2 如何调节 KL 正则的强度？</h3>
-<p>要不要加 KL，和选哪种 Diffusion RL 算法是两件事。同一份 reference 正则可以加在不同的 policy loss 上。这些 loss 的单样本响应率和聚合保留率不同，所以同样大小的输出力，未必能产生同样大的聚合参数梯度。</p>
-<p>只有 policy 力时，整体缩放对 AdamW 的影响很小。加上 reference 正则后，问题就变成了：它和 guidance 相比有多强？两股力各自产生了多大的梯度？</p>
+<p>要不要加 KL，和 Diffusion RL 算法是两个垂直维度。同一份 reference 正则可以加在不同的 policy loss 上。这些 loss 的单样本响应率和聚合保留率不同，所以同样大小的输出力，未必能产生同样大的聚合参数梯度。</p>
+<p>只有 policy （reward guidance）力时，整体缩放对 AdamW 的影响很小。加上 reference 正则后，问题就变成了：它和 guidance 相比有多强？两股力各自产生了多大的梯度？</p>
 <p><a href="#zh-three-layer-probe">表 2</a> 给出了一个大致的量级。NFT guidance 的单样本响应率约为 Flow-GRPO 的 <strong>11 倍</strong>，ART 又约为 NFT 的 <strong>3 倍</strong>。但三者的聚合保留率很接近，都在 <strong>25%–30%</strong>。恢复力和 reference MSE 的响应率更高，聚合后保留的比例也略高，约为 40%。</p>
 
 <figure id="zh-three-layer-probe" class="figure-compact force-summary" data-figure="force_measured_overview">

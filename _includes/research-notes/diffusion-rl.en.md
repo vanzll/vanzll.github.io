@@ -816,7 +816,7 @@ d_i\approx J_i\Delta\theta,\qquad
 
 <h4 id="en-nft-art-tradeoff">3.3.3 NFT vs. ART: strengths, limitations, and when to use each</h4>
 
-<p><strong>ART’s limitation.</strong> ART uses the covariance estimated from all endpoints for a prompt (global) to approximate the covariance given each <span class="math">\(x_t\)</span> (conditional). We call the difference the <strong>global–conditional covariance gap</strong>. Adaptive restoration can readily keep this bias fully under control, but the bias still takes up part of the aggregate gradient that could otherwise go toward improving reward.</p>
+<p><strong>ART’s limitation.</strong> ART uses the covariance estimated from all endpoints for a prompt (global) to approximate the covariance given each <span class="math">\(x_t\)</span> (conditional). We call the difference the <strong>global–conditional covariance gap</strong>. Adaptive restoration can readily bring the effects of this bias on training stability fully under control. But the bias still takes up part of the aggregate gradient that could otherwise go toward improving reward.</p>
 
 <p><strong>NFT makes the opposite trade-off.</strong> Recall the <a href="#eq-en-nft-mean-forces">two-branch decomposition</a>. NFT retains each state’s own reward covariance but introduces a different bias: the ideal velocity <span class="math">\(v_f(s)\)</span> defined by re-noising often differs during post-training from the model’s actual denoising velocity <span class="math">\(v_{\rm old}(s)\)</span>. If this <strong>forward–reverse consistency gap</strong> vanishes, so does this bias in NFT’s guidance. The larger the gap, the more NFT’s consistency force risks damaging capabilities the model has already learned.</p>
 
@@ -891,7 +891,7 @@ v_{\rm fwd}^{\rm old}(\epsilon,1,c)
 </ol>
 <strong>Practical recipe · DiffusionART</strong>
 <ol>
-<li>We recommend Flash. Keep the full rollout and randomly draw two steps at noise levels <span class="math">\([0.95,1]\)</span> for training. This cuts update cost substantially with similar reward gains. In our experiments, even training only <span class="math">\(t=1\)</span> gave similar speed and stability, with a slightly lower ceiling.</li>
+<li>We recommend DiffusionART-Flash. Keep the full rollout and randomly draw two steps at noise levels <span class="math">\([0.95,1]\)</span> for training. This substantially reduces the cost of each update while keeping the rate of reward improvement and training stability comparable. DiffusionART requires no special hyperparameter tuning.</li>
 <li>Cache velocities during the reverse rollout and reuse them in training. This saves an extra old-model forward pass per state on the second update.</li>
 <li>Prompt count matters. When splitting a rollout in two, split trajectories within each prompt so both minibatches cover every prompt.</li>
 </ol></blockquote>
@@ -922,11 +922,11 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 <blockquote id="en-detail-11"><strong>Insight: When does the strength of a force matter?</strong> Our mental model raises two questions throughout this post: how strong is each force, and how do they compete? As we saw when discussing <a href="#en-detail-2">relative scale</a>, strength matters most when forces compete. Let’s look at two practical examples.</blockquote>
 
 <h3 id="en-force-competition-role">4.1 How should we tune β in DiffusionNFT?</h3>
-<p>In DiffusionNFT, <span class="math">\(\beta\)</span> controls the scale of guidance. Here is a puzzling experiment. Switch off EMA so restoration appears only on the second update. Vary <span class="math">\(\beta\)</span> with one or two updates per rollout. With one, reward rises at almost the same speed. With two, the difference is striking: <span class="math">\(\beta=0.1\)</span> learns much faster than <span class="math">\(\beta=1\)</span> but is also less stable (<a href="#en-force-competition">Figure 12A</a>).</p>
+<p>In DiffusionNFT, <span class="math">\(\beta\)</span> controls the scale of guidance. Here is a puzzling experiment. Switch off EMA so restoration appears only on the second update. Vary <span class="math">\(\beta\)</span> with one or two updates per rollout. With one update per rollout, reward rises at nearly the same rate for both settings. With two updates per rollout (the second is off-policy), the difference is striking: <span class="math">\(\beta=0.1\)</span> learns much faster than <span class="math">\(\beta=1\)</span> but is also less stable (<a href="#en-force-competition">Figure 12A</a>).</p>
 
 <figure class="figure-compact insight-plot figure-wide" id="en-force-competition" data-figure="force_competition" data-paper-figure="9"><img src="/assets/blog/diffusion-rl/insight-1215-fig9.png" width="2340" height="750" alt="Similar first-update displacements but different second-update gradient ratios" loading="lazy"><figcaption>Figure 12. A: Training OCR against optimizer step for one update (solid) and two disjoint updates (dashed) per rollout. B: MSE of the velocity change after the first update and the restoration-to-guidance gradient norm ratio at the second.</figcaption></figure>
 
-<p><strong>Why does one extra update change what β does?</strong> Divide the <a href="#eq-en-nft-three-force">three-force decomposition</a> by <span class="math">\(2\beta^2\)</span>:</p>
+<p><strong>Why does one extra model update per rollout change the role of β?</strong> The off-policy update introduces a restoring force that competes with reward guidance. What matters now is their relative scale rather than the absolute scale of guidance. Divide the <a href="#eq-en-nft-three-force">three-force decomposition</a> by <span class="math">\(2\beta^2\)</span>:</p>
 
 <div class="math" data-equation="mirror-relative-scale" data-paper-equation="26">
 \[
@@ -947,8 +947,8 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 </details>
 
 <h3 id="en-force-comparison">4.2 How should we tune KL regularization?</h3>
-<p>Whether to add KL is a separate choice from which diffusion RL algorithm to use. We can add the same reference penalty to different policy losses. Their per-state responses and aggregation retention differ, so equal output forces need not produce equal aggregate gradients.</p>
-<p>With only the policy force, global rescaling has little effect on AdamW. Once we add reference regularization, how strong is it relative to guidance? How large a gradient does each produce?</p>
+<p>Whether to add KL and which diffusion RL algorithm to use are two orthogonal choices. We can add the same reference penalty to different policy losses. Their per-state responses and aggregation retention differ, so equal output forces need not produce equal aggregate gradients.</p>
+<p>With only the policy force (reward guidance), global rescaling has little effect on AdamW. Once we add reference regularization, how strong is it relative to guidance? How large a gradient does each produce?</p>
 <p><a href="#en-three-layer-probe">Table 2</a> gives a sense of scale. NFT guidance has about <strong>11 times</strong> the per-state response of Flow-GRPO, and ART about <strong>3 times</strong> that of NFT. Yet all three retain around <strong>25%–30%</strong> at aggregation. Restoration and reference MSE have higher responses and retain slightly more, about 40%.</p>
 
 <figure id="en-three-layer-probe" class="figure-compact force-summary" data-figure="force_measured_overview">
