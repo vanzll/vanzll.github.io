@@ -251,6 +251,12 @@ button { color: inherit; }
     &:is(p) a { font-size: .88em; white-space: nowrap; }
     &:is(ol) { padding-left: 2.8em; }
     & li::marker { font-variant-numeric: tabular-nums; }
+    & li a[href^="#"] {
+      color: #235a57;
+      font: 0.84em var(--sans);
+      white-space: nowrap;
+      text-decoration-color: #91b9b4;
+    }
     &:has(+ [data-box-end]) { padding-bottom: 16px; margin-bottom: 28px; }
   }
   & > [data-box-start="flash"] ~ :is(p, ol, details):has(~ [data-box-end="flash"]) {
@@ -323,6 +329,13 @@ button { color: inherit; }
 }
 
 @container zh-proof (min-width: 900px) {
+  [data-language-panel] > figure[data-figure="prefix_spread"] {
+    float: right;
+    width: 49%;
+    margin: 0 0 18px 26px;
+    & + p { clear: none; display: flow-root; }
+  }
+
   [data-language-panel] > p:has(
     + :is([data-figure="force_overview"], [data-figure="reverse_gradients"], [data-figure="hunyuan_art_flash"])
   ) {

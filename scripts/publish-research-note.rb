@@ -20,6 +20,8 @@ equations = documents.transform_values do |document|
   document.css('[data-equation]').map do |node|
     text = node.text.strip.gsub('单样本响应率', 'Per-state response rate')
                .gsub('聚合保留率', 'Aggregation retention')
+               .gsub('正支 + 负支：', 'Combined:')
+               .gsub('正支：', 'Positive:').gsub('负支：', 'Negative:')
     [node['data-equation'], text]
   end
 end

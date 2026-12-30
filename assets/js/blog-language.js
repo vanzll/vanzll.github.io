@@ -33,4 +33,15 @@
   buttons.forEach(button => {
     button.addEventListener('click', () => selectLanguage(button.dataset.languageOption));
   });
+
+  // A shared section link can point into the non-default language.
+  function revealTranslation() {
+    const target = document.getElementById(location.hash.slice(1));
+    const panel = target?.closest('[data-language-panel]');
+    if (!panel?.hidden) return;
+    selectLanguage(panel.dataset.languagePanel);
+    target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
+  window.addEventListener('hashchange', revealTranslation);
+  revealTranslation();
 })();

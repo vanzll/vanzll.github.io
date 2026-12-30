@@ -1,15 +1,16 @@
 {
-  "published_at": "2026-12-16T09:05:55Z",
+  "published_at": "2026-12-30T12:09:15Z",
   "url": "https://vanzll.github.io/blog/diffusion-rl/",
   "visibility": "listed",
   "source_sha256": {
-    "zh": "b5cb602f5a6bca18e8145c4d5efd9acf0f26a77fae3afceafd7563709653c650",
-    "en": "be0ee28b0c307c591bb90cad83b2b1804c59d6787300eb756eca1cbc233ec0ed"
+    "zh": "cc1ee3a1b0288d293793d3872ebb7bfc2b5b530dd5559a80a4bcfd370c77606d",
+    "en": "ffd3f7d33a355b8e29437089142ddfcb65662043d12e7841aeb21e6a51b573ca"
   },
   "figures": {
     "force_overview.png": "6c25503788334fd35f4ced979c23d75cb8eb08526908e5f4c7cfe2c3c40f20e2",
     "reverse_gradients_compact.png": "f1042233e628ced436a36793386f008d88217f3d2640cc41693b1d961384a44f",
-    "prefix_spread_compact.png": "da705681829a02ed1830dfd29f46eb72f8cc2cfbadcebd133bd62a66c9e5567b",
+    "prefix_spread_branch.png": "4879d07b6a4a66d356083d75319dc6e921a790c072dd2c805f958d7f3a6dad07",
+    "shared_initial_noise_compact.png": "658263de7200fc55bc0ed9c3ca1f4110fcccce7ea96680b186647b8eaf16e73b",
     "critic_advantage.png": "33c5f4bb3d7e925ae84135004a94977e441bdf540fc9b1529fb965a91be0e025",
     "gate_matrix_ocr_updated.png": "c6e41105d0efd9f2477a0e8f159e048658736f6396f13f4ef6f92ad967c6e600",
     "reverse_learning_compact.png": "7305446eea755868aab7cb3c393c53fed74e4fc513e36accb2d8076255a53141",
@@ -18,6 +19,7 @@
     "insight-1215-fig11.png": "df66c678b0ac29fb2e35db98087bccbe3202f5767df9567a9a22259bc5bdc799",
     "insight-1215-fig6.png": "f8b6b69322841f94c43940cee305d4e0634d5a13d840c53f23db6308c69f07a8",
     "insight-1215-fig7.png": "442715bce3a3568a91a5f237687862692d1f238d3f4523a3e884810df4d360ed",
+    "nft_art_bias_tradeoff.png": "79e9b2de257a65d700df8afdabda8234c14a2816c157a58d4814dc922e0ee9c7",
     "insight-1215-fig8.png": "27ee56ada9ded0e326ce864a87147cf79cdb69f25e0312527044c7b25a209221",
     "insight-1215-fig13.png": "0405f1624c8d1338102a0c84388de0616dd54af4f6e7368410b8c8be84babcfd",
     "insight-1215-fig9.png": "831c0b6be399878bcea33646fb13b9d684b191a7654fa737e083b7f2b22b971b",

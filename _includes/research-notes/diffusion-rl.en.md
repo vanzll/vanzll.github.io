@@ -10,42 +10,42 @@
 
 <blockquote id="en-takeaways"><strong>Overview of takeaways</strong></blockquote>
 
-<p><strong>I. A mental model for continuous-space policy optimization</strong> <a href="#en-target">§1</a>, <a href="#en-force-competition-role">§4.1</a>, <a href="#en-force-comparison">§4.2</a></p>
+<p><strong>I. A mental model for continuous-space policy optimization</strong></p>
 
 <ol start="1">
-<li>Signed MSE gives continuous-space policies a common training API: the target supplies a force, not a destination. The force converts to gradient.</li>
-<li>Per-state gradient response is the quantity that most clearly distinguishes the forces produced by different algorithms.</li>
-<li>Forces and gradients are vectors: they add and can be decomposed to largely help analysis of algorithm behavior.</li>
-<li>Relative scale governs how forces compete and determines the direction of the resultant force, which is key to affecting algorithmic behaviors.</li>
-<li>To tune competing forces (such as KL term), compare aggregate gradients, not loss values.</li>
+<li>Signed MSE gives continuous-space policies a common training API. Its target supplies a force, not a destination. That force serves only to set the direction and scale of the gradient. <a href="#en-target">§1</a></li>
+<li>Per-state gradient response is the quantity that most clearly distinguishes the forces produced by different algorithms. <a href="#en-three-layer-probe">§4.2</a></li>
+<li>Forces and gradients are vectors: they add and can be decomposed to largely help analysis of algorithm behavior. <a href="#en-detail-1">§1.1</a></li>
+<li>Relative scale determines how forces compete and which way the resultant force points. Its direction, not its magnitude, is key to how the algorithm behaves. <a href="#en-detail-2">§1.2</a></li>
+<li>When tuning competing forces, for example through the KL coefficient, compare their aggregate gradients, not their force magnitudes or loss values. Forces in different directions can elicit gradients that differ by orders of magnitude. This is one way continuous-space RL differs from discrete-space RL. <a href="#en-kl-match">§4.2</a></li>
 </ol>
 
-<p><strong>II. Reverse RL: action credit and timestep selection</strong> <a href="#en-detail-5">§2.3</a>, <a href="#en-detail-6">§2.4</a>, <a href="#en-detail-7">§2.5</a></p>
+<p><strong>II. Reverse RL: action credit and timestep selection</strong></p>
 
 <ol start="6">
-<li>The denoising MDP is special: the timestep gives us a prior on the error of the prompt-group baseline, which directly affects how accurately we assign credit.</li>
-<li>Thanks to parameter sharing, training just a few timesteps can benefit all the others.</li>
-<li>Flow-GRPO-Fast systematically improves efficiency by using this prior to train where action credit is clearer, giving reward-improving gradients a larger share of the aggregate gradient and spreading the gains across all timesteps through shared parameters.</li>
-<li>Flow-GRPO-Fast is very sensitive to training timestep selection, especially in video tasks. The reward often fails to improve without manual tuning.</li>
+<li>The denoising MDP is special: the timestep gives us a prior on the error of the prompt-group baseline, which directly affects how accurately we assign credit. <a href="#en-detail-5">§2.3</a></li>
+<li>Thanks to parameter sharing, training just a few timesteps can benefit all the others. <a href="#en-gate-transfer">§2.4</a></li>
+<li>Flow-GRPO-Fast systematically improves efficiency by using this prior to train where action credit is clearer, giving reward-improving gradients a larger share of the aggregate gradient and spreading the gains across all timesteps through shared parameters. <a href="#en-detail-7">§2.5</a></li>
+<li>Flow-GRPO-Fast is very sensitive to training timestep selection, especially in video tasks. The reward often fails to improve without manual tuning. <a href="#en-video-window">§2.5</a></li>
 </ol>
 
-<p><strong>III. Forward RL: endpoint regression, dual branches, and restoration</strong> <a href="#en-detail-8">§3.1</a>, <a href="#en-detail-9">§3.2.1</a>, <a href="#en-nft-centering">§3.2.2</a>, <a href="#en-nft-restoration-role">§3.2.3</a></p>
+<p><strong>III. Forward RL: endpoint regression, dual branches, and restoration</strong></p>
 
 <ol start="10">
-<li>Forward RL combines the pretraining loss with importance sampling to fit a reward-tilted endpoint distribution.</li>
-<li>This objective inevitably introduces a forward–reverse consistency force that alone can drive reward to collapse.</li>
-<li>DiffusionNFT’s two branches and reward centering help cancel this force across samples, but exact cancellation at each state is difficult because the state-specific importance sampling normalizer is hard to estimate.</li>
-<li>Linear re-noising can create a mismatch between the state distributions at training and inference.</li>
-<li>With the right loss, the fundamental difference between off-policy and on-policy RL in continuous space is restoration: a pull back toward the old policy.</li>
-<li>Restoration can stabilize training yet slow learning by countering both dangerous and reward-improving gradients.</li>
+<li>Forward RL combines the pretraining loss with importance sampling to fit a reward-tilted endpoint distribution. <a href="#en-detail-8">§3.1</a></li>
+<li>This objective inevitably introduces a forward–reverse consistency force that, on its own, can cause reward to collapse during post-training. <a href="#en-nft-demystifying">§3.2</a></li>
+<li>DiffusionNFT’s two branches and reward centering help cancel this force across samples, but exact cancellation at each state is difficult because the state-specific importance sampling normalizer is hard to estimate. <a href="#en-detail-9">§3.2.1</a>, <a href="#en-nft-centering">§3.2.2</a></li>
+<li>Linear re-noising can create a mismatch between the state distributions at training and inference. <a href="#en-state-mismatch">§3.3.3</a></li>
+<li>With the right loss, the fundamental difference between off-policy and on-policy RL in continuous space is restoration: a pull back toward the old policy. <a href="#en-nft-restoration-role">§3.2.3</a></li>
+<li>Restoration can stabilize training yet slow learning by countering both dangerous and reward-improving gradients. <a href="#en-force-competition-role">§4.1</a></li>
 </ol>
 
-<p><strong>IV. Mixed Forward-Reverse RL</strong> <a href="#en-art-longrun">§3.3</a>, <a href="#en-nft-art-tradeoff">§3.3.3</a>, <a href="#en-art-flash">§3.4</a></p>
+<p><strong>IV. Mixed Forward-Reverse RL</strong></p>
 
 <ol start="16">
-<li>DiffusionART removes the consistency force before aggregation at the cost of a conditional–marginal bias in its guidance.</li>
-<li>Two updates per rollout can introduce restoration which is adaptive in both per-state gradient response and drift, substantially reducing the impact of this bias without having to tune EMA restoration strength.</li>
-<li>The further a model is away from forward consistency under linear re-noising, the more likely forward RL is to damage its existing capabilities. Few-step distilled models are a particularly important example.</li>
+<li>DiffusionART removes the consistency force before aggregation at the cost of a conditional–marginal bias in its guidance. <a href="#en-nft-art-tradeoff">§3.3.3</a></li>
+<li>Two updates per rollout can introduce restoration which is adaptive in both per-state gradient response and drift, substantially reducing the impact of this bias without having to tune EMA restoration strength. <a href="#en-restoration-rescue">§3.3.2</a></li>
+<li>The further a model is away from forward consistency under linear re-noising, the more likely forward RL is to damage its existing capabilities. Few-step distilled models are a particularly important example. <a href="#en-few-step">§3.3.3</a></li>
 </ol>
 
 <div hidden="hidden" data-box-end="takeaways"></div>
@@ -56,7 +56,7 @@
 
 <p><strong>The target supplies a gradient, not a destination.</strong> We have seen this in <a href="https://arxiv.org/abs/2210.02747">Flow Matching</a>: many paths can pass through the same noisy state. The optimal MSE prediction is the conditional mean of their velocities. It cannot match each target. A post-training target need not be the velocity field we ultimately want either. Its job is to supply a force of the right size and direction to improve reward.</p>
 
-<blockquote><strong>Insight: An update can be useful even if we never reach the target.</strong> Ask what force the target supplies, not how closely we fit it.</blockquote>
+<blockquote><strong>Insight: MSE is a common training interface for diffusion RL. The MSE target sets the magnitude and direction of the gradient.</strong> To analyze training, ask which way the target pushes or pulls and how hard, rather than treating a perfect fit as the goal.</blockquote>
 
 <details class="derivation">
 <summary>What are the MSE targets in Flow-GRPO and DiffusionNFT?</summary>
@@ -103,8 +103,6 @@ f_i\;&\longrightarrow\;g_i=J_i^\top f_i
 
 <figure id="en-force-overview" class="figure-compact" data-figure="force_overview"><img src="/assets/blog/diffusion-rl/force_overview.png" alt="Mapping forces, aggregating gradients and changing relative scale" loading="lazy" width="2400" height="864"><figcaption>Figure 1. Mapping, aggregation and relative scale. Top: output forces pass through the Jacobian before aggregation. Bottom: scaling everything together preserves direction; changing relative weights changes it. Here <span class="math">\(s=g_1+g_2\)</span>. Relative scale decides which component the resultant represents.</figcaption></figure>
 
-<p></p>
-
 <h3 id="en-detail-2">1.2 Relative scale matters more because the optimizer cannot wash it out</h3>
 
 <p><strong>Optimizers and gradient clipping see the aggregate gradient.</strong> Multiplying every component by the same positive number preserves its direction. Scaling just one generally changes it (<a href="#en-force-overview">Figure 1, bottom</a>). Modern optimizers such as <a href="https://arxiv.org/abs/1711.05101">AdamW</a> and <a href="https://kellerjordan.github.io/posts/muon/">Muon</a> are largely insensitive to overall scale. Multiplying all component losses by the same positive constant may have little effect, but changing their relative scales before aggregation can change the direction of the update and profoundly affect training.</p>
@@ -133,9 +131,9 @@ q_n&=\beta_2q_{n-1}+(1-\beta_2)h_n^2,\\
 
 </details>
 
-<p>So <strong>appearing in the loss does not mean having equal influence on the update</strong>. Many strong, unrelated directions can dilute a useful one.</p>
+<p>So <strong>different forces in the loss often have different effects on the aggregate gradient</strong>. Many strong, unrelated directions can dilute a useful one.</p>
 
-<blockquote><strong>Insight: Not every force helps reward. A useful direction has to survive aggregation and, ideally, dominate the gradient.</strong> Decompose the forces and add the vectors back up. How does the update push or pull each action? How do those forces map to parameters? Which components cancel, and which set the direction? We will ask the same questions of reverse and forward RL.</blockquote>
+<blockquote><strong>Insight: Not every force helps reward. A useful direction has to survive aggregation and, ideally, dominate the gradient.</strong> Decompose the forces and add the vectors back up. How does the update push or pull each action? How do those forces map to parameters? Which components cancel, and which set the direction? This is our starting point for reverse RL, forward RL, mixed forward–reverse RL, and ReFL.</blockquote>
 
 <h2 id="en-reverse" data-section-key="reverse">2. Reverse RL: why does training fewer actions systematically improve learning?</h2>
 
@@ -210,11 +208,6 @@ f_{i,k}&=-\nabla_{v_\theta}\ell^{\rm local}_{i,k}
 
 <p>Positive advantage pulls toward the velocity target implied by the sampled action; negative advantage pushes away. <strong>The scale depends on <span class="math">\(w_k\)</span> as well as advantage.</strong></p>
 
-<details class="derivation paper-note">
-<summary>Do we have to clip the PPO ratio to limit policy updates?</summary>
-<p>For Flow-GRPO’s one-step Gaussian policy, we can compute the exact KL between old and new policies. <a href="https://arxiv.org/abs/2606.11025">Flow-DPPO</a> uses it to mask updates that would move too far. Here the comparison is between successive policies, not against the <a href="#en-force-comparison">frozen reference discussed later</a>.</p>
-</details>
-
 <h3 id="en-detail-4">2.2 Which actions actually control the update?</h3>
 
 <p>The MSE gives us a clue. Even with the same <span class="math">\(A_i\)</span> along a trajectory, each timestep has its own <span class="math">\(w_k\)</span>, target residual and Jacobian. The <a href="#eq-en-chain">gradient mapping and aggregation equation</a> tells us that the resultant depends on these vectors. Let’s measure whose direction survives.</p>
@@ -222,8 +215,6 @@ f_{i,k}&=-\nabla_{v_\theta}\ell^{\rm local}_{i,k}
 <p>For each training position we measured the gradient norm and its cosine with the aggregate gradient. In a microbatch probe, the last position had a mean cosine of 0.948. The first was near zero. The late steps essentially set the direction (<a href="#en-reverse-gradients">Figure 2</a>).</p>
 
 <figure id="en-reverse-gradients" class="figure-compact" data-figure="reverse_gradients"><img src="/assets/blog/diffusion-rl/reverse_gradients_compact.png" alt="Gradient norm and cosine alignment by denoising position" loading="lazy" width="2400" height="810"><figcaption>Figure 2. Gradient norm by position and alignment with the aggregate. Thin lines show 43 probes; thick lines show means. Each probe uses the first microbatch and measures cosine against that microbatch’s aggregate. Positions 0 to 8 run from high to low noise.</figcaption></figure>
-
-<p>Recall that denoising goes from t=1 to t=0. Larger t means higher noise.</p>
 
 <p>Even adjacent positions had a mean cosine of just 0.003, suggesting little alignment on average. More importantly, we trained the early directions too, yet the aggregate barely followed them.</p>
 
@@ -244,8 +235,6 @@ w_k=\frac{\delta_k(1+\alpha^2/2)^2}{2\alpha^2}\frac{1-t_k}{t_k}.
 When an image is almost finished, the next action may barely affect its quality. Yet that action still receives the entire trajectory’s advantage.
 
 <p><strong>We may be rewarding an action for the state it inherited rather than for what it contributed. Let’s make that intuition precise by looking at the error in group-based advantage.</strong></p>
-
-<p></p>
 
 <p><strong>Group-based advantage tells us how well a state–action pair did, but we train the action, not the state it inherited.</strong> In a denoising MDP with only terminal reward, denote trajectory i’s state and action at step k by <span class="math">\(s_{i,k}\)</span> and <span class="math">\(a_{i,k}\)</span>, and its final reward by <span class="math">\(R_i\)</span>. Recall the standard value functions <span class="math">\(V(s)\)</span> and <span class="math">\(Q(s,a)\)</span>. <span class="math">\(Q_k(s,a)\)</span> is expected reward after taking the action and continuing under the rollout policy. <span class="math">\(V_k(s)\)</span> averages this over actions from the same state under that policy. The action’s own advantage and the signal from its prompt group are:</p>
 
@@ -313,7 +302,9 @@ What remains is the difference between this state’s value and the group mean. 
 \]
 </div>
 
-<p>The within/between standard deviations were <strong>0.4543 / 0.3651</strong> early and <strong>0.1709 / 0.5179</strong> late. Their ordering flipped (<a href="#en-shared-noise">Figure 3, left</a>).</p>
+<p>The within/between standard deviations were <strong>0.4543 / 0.3651</strong> early and <strong>0.1709 / 0.5179</strong> late. Their ordering flipped (<a href="#en-prefix-spread">Figure 3A</a>).</p>
+
+<figure id="en-prefix-spread" class="figure-compact figure-small" data-figure="prefix_spread"><img src="/assets/blog/diffusion-rl/prefix_spread_branch.png" alt="Figure 3A: From step 1 to step 8, rewards vary less within a prefix and more across prefixes." loading="lazy" width="1860" height="915"><figcaption>Figure 3A. Fix each prefix and resample the rest of the trajectory. Teal: mean of the within-prefix reward standard deviations. Red: standard deviation of the prefix means.</figcaption></figure>
 
 <p>Each prefix mean estimates V under the probe policy, so the squared between-prefix standard deviation estimates <a href="#eq-en-credit-variance">state-value variance</a>. <strong>Later in denoising, states differ more in value, so replacing their individual values with a group mean costs more. We optimize actions, but the later we go, the more the credit assigned to a state–action pair reflects the state itself. That makes group-based credit assignment worse at low noise.</strong></p>
 
@@ -322,30 +313,28 @@ What remains is the difference between this state’s value and the group mean. 
 </blockquote>
 
 <details class="derivation">
-<summary>Figure 3: Can sharing initial noise or training a critic reduce baseline error?</summary>
+<summary>Figures 3B and 3C: Can sharing initial noise or training a critic reduce baseline error?</summary>
 <blockquote>
-<p>Unlike in LLM RL, initial noise can give trajectories different values before the first action. We find this especially pronounced in video. By the <a href="#eq-en-credit-variance">state-value variance identity</a>, this increases advantage estimation error and weakens credit assignment. <strong>One solution is to share initial noise within each prompt group.</strong> At logged step 240, evaluation scores were <strong>0.656</strong> with shared noise versus <strong>0.527</strong> with independent noise (<a href="#en-shared-noise">Figure 3, right</a>). It helps to control where we start before comparing what actions contribute.</p>
+<p>Unlike in LLM RL, initial noise can give trajectories different values before the first action. We find this especially pronounced in video. By the <a href="#eq-en-credit-variance">state-value variance identity</a>, this increases advantage estimation error and weakens credit assignment. <strong>One solution is to share initial noise within each prompt group.</strong> At logged step 240, evaluation scores were <strong>0.656</strong> with shared noise versus <strong>0.527</strong> with independent noise (<a href="#en-shared-noise">Figure 3B</a>). It helps to control where we start before comparing what actions contribute.</p>
 </blockquote>
-<figure id="en-shared-noise" class="figure-compact" data-figure="prefix_spread"><img src="/assets/blog/diffusion-rl/prefix_spread_compact.png" alt="Prefix reward variation and shared initial noise" loading="lazy" width="2400" height="990"><figcaption>Figure 3. Left: mean within-prefix reward standard deviation and standard deviation of prefix means. Early and late branch at steps 1 and 8. Right: shared versus independent initial noise with all timesteps trained.</figcaption></figure>
-<p><strong>What if we replace the group baseline with a state baseline?</strong> We kept the clipped PPO objective but used a critic to predict each state’s value, estimating advantage from <span class="math">\(R_i-\widehat V_k(s_{i,k})\)</span>. In this earlier experiment both training and evaluation rewards rose faster at first. At logged step 240, the evaluation score improved from <strong>0.527</strong> to <strong>0.664</strong> (<a href="#en-critic-advantage">Figure 3b</a>). Training a critic adds overhead that limits scalability. Here it illustrates the group baseline mismatch and its relationship to noise time.</p>
-<figure id="en-critic-advantage" class="figure-compact" data-figure="critic_advantage"><img src="/assets/blog/diffusion-rl/critic_advantage.png" alt="Group baseline versus learned critic curves" loading="lazy" width="2400" height="900"><figcaption>Figure 3b. Group advantage versus PPO-style critic advantage. Both use SD3.5-M, <a href="https://arxiv.org/abs/2310.11513">GenEval</a>, K=24, a 10-step SDE rollout, LR=3e-4, no external CFG and KL=0. The critic version disables initial-noise selection and uses centering and standardization, five warmup rounds, a 15-round ramp and ranking loss. Left: train. Right: evaluation. Unsmoothed curves end at their last logged step.</figcaption></figure>
+<figure id="en-shared-noise" class="figure-compact figure-small" data-figure="shared_initial_noise"><img src="/assets/blog/diffusion-rl/shared_initial_noise_compact.png" alt="Figure 3B: GenEval scores with shared versus independent initial noise." loading="lazy" width="1860" height="870"><figcaption>Figure 3B. Shared versus independent initial noise within each prompt group, training all timesteps.</figcaption></figure>
+<p><strong>What if we replace the group baseline with a state baseline?</strong> We kept the clipped PPO objective but used a critic to predict each state’s value, estimating advantage from <span class="math">\(R_i-\widehat V_k(s_{i,k})\)</span>. In this earlier experiment both training and evaluation rewards rose faster at first. At logged step 240, the evaluation score improved from <strong>0.527</strong> to <strong>0.664</strong> (<a href="#en-critic-advantage">Figure 3C</a>). Training a critic adds overhead that limits scalability. Here it illustrates the group baseline mismatch and its relationship to noise time.</p>
+<figure id="en-critic-advantage" class="figure-compact" data-figure="critic_advantage"><img src="/assets/blog/diffusion-rl/critic_advantage.png" alt="Group baseline versus learned critic curves" loading="lazy" width="2400" height="900"><figcaption>Figure 3C. Group advantage versus PPO-style critic advantage. Both use SD3.5-M, <a href="https://arxiv.org/abs/2310.11513">GenEval</a>, K=24, a 10-step SDE rollout, LR=3e-4, no external CFG and KL=0. The critic version disables initial-noise selection and uses centering and standardization, five warmup rounds, a 15-round ramp and ranking loss. Left: train. Right: evaluation. Unsmoothed curves end at their last logged step.</figcaption></figure>
 
-<p>Can we measure how much each step helped without training a critic? <a href="https://arxiv.org/abs/2601.20218">DenseGRPO</a> completes intermediate states with an ODE to estimate incremental reward. <a href="https://arxiv.org/abs/2508.04324">TempFlow-GRPO</a> and <a href="https://arxiv.org/abs/2512.08153">TreeGRPO</a> branch trajectories from a common prefix and use differences in outcomes to credit intermediate decisions.</p>
+<p>Can we measure how much each step helped without training a critic? For example, <a href="https://arxiv.org/abs/2601.20218">DenseGRPO</a> completes intermediate states with an ODE to estimate incremental reward. <a href="https://arxiv.org/abs/2508.04324">TempFlow-GRPO</a> and <a href="https://arxiv.org/abs/2512.08153">TreeGRPO</a> branch trajectories from a common prefix and use differences in outcomes to credit intermediate decisions.</p>
 </details>
 
 <p>Now connect this to the previous section. <strong>The actions that dominate the update may be the ones with worse credit assignment, not those that can change reward most.</strong> If late signals inherit more of the state’s quality and the loss amplifies them, the aggregate can favor less informative directions. A high-noise training window could save backward passes and give more influence to actions with clearer credit.</p>
 
-<blockquote id="en-noise-time-clue"><strong>Insight:</strong> High reward does not mean high action credit. Prompt-group advantage mixes the quality of the inherited state with the action’s contribution. Late in denoising the former can grow as the latter shrinks, yet low-noise weighting can let these actions dominate. Noise time gives us a way out: training at high noise may both save compute and give actions with more leverage over reward a larger say in the aggregate.</blockquote>
+<blockquote id="en-noise-time-clue"><strong>Insight: Group-based reverse RL has a serious credit assignment problem.</strong> Prompt-group advantage mixes the quality of the inherited state with the action’s contribution. Late in denoising the former grows as the latter shrinks, yet Flow-GRPO’s low-noise weighting can let these actions dominate. Noise time gives us a way out: training at high noise may both save compute and give actions with more leverage over reward a larger say in the aggregate.</blockquote>
 
-<h3 id="en-detail-6">2.4 The benefits can appear where we never trained</h3>
+<h3 id="en-detail-6">2.4 The benefits extend beyond the timesteps we train!</h3>
 
 <p>Here is a trick: use <a href="https://arxiv.org/abs/2106.09685">LoRA</a> to separate the timesteps we train from the ones our training affects. <em>We train LoRA at just one step</em>, but the parameters are shared. <em>At inference we can switch LoRA on or off at each step to control where the learned change takes effect.</em> We train either step 1 alone (very high noise) or step 8 alone (very low noise), then compare these gates for each model (<a href="#en-gate-transfer">Figure 4</a>):</p>
 
-<p></p>
-
 <ul><li><strong>All off</strong>: the untrained baseline.</li><li><strong>Only the seven untrained steps</strong>: steps 2–8 if we trained step 1, or steps 1–7 if we trained step 8.</li><li><strong>Only step 1 or only step 8</strong>: what if a trained step can affect only itself?</li><li><strong>All on</strong>: measure the combined effect across all timesteps.</li></ul>
 
-<figure id="en-gate-transfer" class="figure-compact" data-figure="gate_transfer"><img src="/assets/blog/diffusion-rl/gate_matrix_ocr_updated.png" alt="OCR transfer under LoRA gating after training step 1 or 8" loading="lazy" width="4800" height="1860"><figcaption>Figure 4. LoRA gates after 120 rollouts. Left: train step 1, leaving steps 2–8 untrained. Right: train step 8, leaving steps 1–7 untrained. The vertical axis shows OCR gains over all off. Error bars are one standard error of paired differences over 64 fixed prompts. Both all-off baselines were 0.064.</figcaption></figure>
+<figure id="en-gate-transfer" class="figure-compact" data-figure="gate_transfer"><img src="/assets/blog/diffusion-rl/gate_matrix_ocr_updated.png" alt="OCR transfer under LoRA gating after training step 1 or 8" loading="lazy" width="4800" height="1860"><figcaption>Figure 4. LoRA gates after 120 rollouts. Left: train step 1, leaving steps 2–8 untrained. Right: train step 8, leaving steps 1–7 untrained. The vertical axis shows OCR gains over all off. Both all-off baselines were 0.064.</figcaption></figure>
 
 <p>A few observations stand out:</p>
 
@@ -361,13 +350,9 @@ What remains is the difference between this state’s value and the group mean. 
 
 > **Insight: Choosing a training timestep selects the source of the gradient, not the only place the benefit can appear.** Shared parameters let a useful action signal improve other timesteps.
 
-<p></p>
-
 <h3 id="en-detail-7">2.5 Flow-GRPO-Fast: improving efficiency through better credit assignment</h3>
 
-<p>Here is the tension: low-noise actions can inherit the reward already in the state yet dominate the update. <strong><a href="https://github.com/yifan123/flow_grpo#flow-grpo-fast">Flow-GRPO-Fast</a> randomly selects a few training positions from a fixed high-noise region, saving backward passes for actions more likely to change the outcome.</strong></p>
-
-<p><a href="https://arxiv.org/abs/2507.21802">MixGRPO</a> also trains a subset of timesteps, using a sliding window for exploration and updates. Here we use the prior provided by noise time: first restrict the candidates to high noise, then sample positions.</p>
+<p>Here is the tension: low-noise actions can inherit the reward already in the state yet dominate the update. <strong><a href="https://github.com/yifan123/flow_grpo#flow-grpo-fast">Flow-GRPO-Fast</a> randomly selects a few training positions from a fixed high-noise region, giving actions with clearer credit a larger share of the aggregate gradient.</strong></p>
 
 <p>For N transitions, fix a high-noise region <span class="math">\(\mathcal H_\tau=\{k:\tau\leq t_k&lt;1\}\)</span> with threshold τ&gt;0. Only consider positions with a well-defined stochastic transition density. Draw m positions uniformly without replacement; they need not be consecutive. Explore stochastically there and generate deterministically elsewhere. Keep the group advantage and PPO ratio, but train only at the selected positions:</p>
 
@@ -396,8 +381,8 @@ Each round:
   Backpropagate the clipped PPO loss and update on the accumulation schedule
 ```
 
-<blockquote>
-<p><strong>Video generation makes credit assignment harder and Flow-GRPO-Fast especially sensitive to timestep selection.</strong> When useful action credit concentrates at very high noise, updates elsewhere may barely improve reward. Even if we train fewer steps, the wrong window can leave reward nearly flat. In our video experiments we have needed timesteps in the 0.95–1 range.</p>
+<blockquote id="en-video-window">
+<p><strong>Discussion: Video generation makes credit assignment harder and Flow-GRPO-Fast especially sensitive to timestep selection.</strong> When useful action credit concentrates at very high noise, updates elsewhere may barely improve reward. Even if we train fewer steps, the wrong window can leave reward nearly flat. Timestep selection is a hyperparameter we need to tune. In our experience, the 0.95–1 range works best for video.</p>
 </blockquote>
 
 <details class="derivation">
@@ -435,8 +420,6 @@ f_{i,k}&=A_i\delta_k b_{t_k}\xi_{i,k}\times
 
 <figure id="en-reverse-learning" class="figure-compact" data-figure="reverse_learning"><img src="/assets/blog/diffusion-rl/reverse_learning_compact.png" alt="Denominator weighting and early-step Flow-GRPO-Fast" loading="lazy" width="2400" height="930"><figcaption>Figure 5. Left: training all timesteps without the variance denominator improves reward earlier. Right: an early three-step Flow-GRPO-Fast window versus naive Flow-GRPO. The axes show logged step and GenEval score.</figcaption></figure>
 
-<p></p>
-
 <blockquote><strong>Insight: Give actions that causally affect reward more influence over the aggregate gradient.</strong> Flow-GRPO-Fast concentrates these signals by training only high-noise actions, systematically improving credit assignment (<a href="#en-reverse-learning">Figure 5</a>). Shared parameters carry the gains to untrained states, improving the low-noise velocity field too.</blockquote>
 
 <details class="derivation">
@@ -453,7 +436,7 @@ f_{i,k}&=A_i\delta_k b_{t_k}\xi_{i,k}\times
 
 <h2 id="en-forward" data-section-key="forward">3. Understanding forward-process RL</h2>
 
-<p>If reverse RL starts from the RL perspective, forward RL starts from diffusion. We will use <a href="https://arxiv.org/abs/2509.16117">DiffusionNFT</a> to see how it learns and why it can fail. First we reduce its seemingly complex objective to a simple idea. Then we ask what its dual branches, reward centering and EMA each address. Finally we look at how <a href="https://arxiv.org/abs/2610.12572">DiffusionART</a> tackles these limitations.</p>
+<p>If reverse RL is the “RL school,” forward RL is the “diffusion school”: it stays closer to how diffusion models learn. We will use <a href="https://arxiv.org/abs/2509.16117">DiffusionNFT</a> to see how it learns and why it can fail. First we reduce its seemingly complex objective to a simple idea. Then we ask what its dual branches, reward centering and EMA each address. Finally we look at how <a href="https://arxiv.org/abs/2610.12572">DiffusionART</a> tackles these limitations.</p>
 
 <p>This way of thinking about forward RL, scoring endpoints, re-noising them and guiding regression with reward, also applies to <a href="https://arxiv.org/abs/2605.26013">AdvantageFlow</a>, <a href="https://arxiv.org/abs/2606.30376">FlowAWR</a>, <a href="https://arxiv.org/abs/2609.33444">DiffusionRFT</a> and <a href="https://arxiv.org/abs/2605.10759">RAM</a>.</p>
 
@@ -538,8 +521,6 @@ Q_+(x_0\mid s)&=\frac{R(x_0,c)\,Q_{\rm old}(x_0\mid s)}{\mathbb E_{Q_{\rm old}(\
 \]
 </div>
 
-<p>Reward weighting predates NFT. <a href="https://arxiv.org/abs/2302.12192">Lee et al.</a> fine-tuned text-to-image models with reward-weighted likelihood, and <a href="https://arxiv.org/abs/2305.13301">DDPO</a> compared against this approach as a reward-weighted regression (RWR) baseline.</p>
-
 <p><strong>What does DiffusionNFT actually optimize?</strong> It makes three changes to this basic reward-weighted MSE:</p>
 <ol>
 <li>Instead of raw reward, map rewards within each prompt group to a goodness score <span class="math">\(r\in[0,1]\)</span> centered at 0.5.</li>
@@ -576,8 +557,8 @@ v_-&=v_{\rm old}-\beta(v_\theta-v_{\rm old}),\\
 
 <h3 id="en-nft-demystifying">3.2 Understanding the three design choices</h3>
 
-<p><strong>A hidden force in endpoint regression.</strong> Start on-policy, where <span class="math">\(v_\theta=v_{\rm old}\)</span>. Return to the basic regression objective and set every reward weight to 1. Now <span class="math">\(p_+\)</span> equals <span class="math">\(p_{\rm old}\)</span>. The model trains on its own samples, with no reason to prefer one image over another. Should it stay put?</p>
-<p>Not necessarily. In <a href="#en-clean-self-reflow">Figure 7A</a>, reward actually collapsed.</p>
+<p><strong>A hidden force in endpoint regression.</strong> Start on-policy, where <span class="math">\(v_\theta=v_{\rm old}\)</span>. Return to the <a href="#en-detail-8">endpoint regression objective in §3.1</a> and set every reward weight to 1. Now <span class="math">\(p_+\)</span> equals <span class="math">\(p_{\rm old}\)</span>. The model trains on its own samples, with no reward signal to distinguish the endpoints. This is on-policy self-reflow with very few samples. Should it stay put?</p>
+<p>No. In <a href="#en-clean-self-reflow">Figure 7A</a>, reward collapsed and the model broke down.</p>
 <p>The endpoint distribution has not changed, but the regression target comes from a newly constructed forward process. Draw <span class="math">\(x_0\sim p_{\rm old}\)</span> and independent noise <span class="math">\(\epsilon\)</span>, then construct <span class="math">\(x_t=(1-t)x_0+t\epsilon\)</span>. At <span class="math">\(s=(x_t,t,c)\)</span> the ideal regression target is <span class="math">\(v_f(s)=\mathbb E_{Q_{\rm old}}[u\mid s]\)</span>, where <span class="math">\(u=x_0-\epsilon\)</span>. The actual reverse field <span class="math">\(v_{\rm old}(s)\)</span> need not equal this conditional mean. Even without reward preferences, ordinary flow matching still exerts a force:</p>
 
 <div class="math" data-equation="self-reflow" data-paper-equation="19">
@@ -591,14 +572,9 @@ v_-&=v_{\rm old}-\beta(v_\theta-v_{\rm old}),\\
 </div>
 
 <p>This is self-reflow: it pulls the reverse velocity field toward the forward field defined by straight-line noising.</p>
-<blockquote><strong>Insight: Endpoint regression also asks the model to perform self-reflow.</strong> The basic forward RL objective already contains a forward–reverse consistency force. With fewer samples and higher gradient variance during fine-tuning, this request can be dangerous. The force alone can collapse reward even when there is no reward preference to learn.</blockquote>
+<blockquote><strong>Insight: Endpoint regression also asks the model to perform self-reflow.</strong> The basic forward RL objective already contains a forward–reverse consistency force. Unlike offline self-reflow, self-reflow during post-training is on-policy, with fewer samples generated each round. The resulting high gradient variance makes this request dangerous. The force alone can collapse reward even when there is no reward preference to learn.</blockquote>
 
 <figure class="figure-compact insight-plot figure-wide" id="en-clean-self-reflow" data-figure="insight-fig5" data-paper-figure="5"><img src="/assets/blog/diffusion-rl/insight-1215-fig5.png" width="2340" height="660" alt="Self-reflow without reward preferences, consistency and restoration" loading="lazy"><figcaption>Figure 7. A: With only the consistency force, train OCR drops from 0.125 to nearly zero within five updates. B: Regression starts from the actual reverse field, not the ideal forward field, so both branches contain the consistency force. C: Moving away from the frozen old output introduces restoration. Arrows indicate descent directions.</figcaption></figure>
-
-<details class="derivation paper-note">
-<summary>Which velocity should serve as the reference if we use CFG during rollout?</summary>
-<p><a href="https://arxiv.org/abs/2610.15856">GuidanceNFT</a> studies a concrete example. After sampling with CFG, the reference velocity in NFT can mismatch the field corresponding to those samples. It uses online flow matching to estimate a matching reference.</p>
-</details>
 
 <h4 id="en-detail-9">3.2.1 Why introduce a negative branch?</h4>
 
@@ -676,7 +652,7 @@ r_i=\boxed{0.5}+\frac12\operatorname{clip}\!\left(\frac{R_i-\bar R_c}{Z_c},-1,1\
 \]
 </div>
 
-<p>In <a href="#en-nft-center-figure">Figure 6A</a>, shifting the center from 0.5 to either 0.45 or 0.55 collapsed reward. <a href="#en-center-table">Table 1</a> goes further: even a shift of 0.01 can completely change the outcome. What is special about 0.5?</p>
+<blockquote class="observation"><strong>Observation:</strong> In <a href="#en-nft-center-figure">Figure 6A</a>, shifting the center from 0.5 to either 0.45 or 0.55 collapsed reward. <a href="#en-center-table">Table 1</a> goes further: even a shift of 0.01 can collapse reward. Why must we center goodness at 0.5?</blockquote>
 
 <figure id="en-center-table" class="figure-compact figure-small" data-figure="insight_center_table"><div class="force-table-scroll"><table class="force-table paper-center-table">
 <thead><tr><th>Goodness center</th><th>0.49</th><th>0.50</th><th>0.51</th></tr></thead>
@@ -685,7 +661,7 @@ r_i=\boxed{0.5}+\frac12\operatorname{clip}\!\left(\frac{R_i-\bar R_c}{Z_c},-1,1\
 </table></div><figcaption>Table 1. Same SD3.5-Medium training setup, changing only the goodness center. OCR is evaluated on 1,018 held-out prompts with 40 generation steps.</figcaption></figure>
 
 <p>Shift the center by <span class="math">\(\delta\)</span>. Without additional clipping, <span class="math">\(C_{ru}\)</span> stays the same but the consistency coefficient changes from <span class="math">\(2q-1\)</span> to <span class="math">\(2q-1+2\delta\)</span>. <strong>We gain no reward covariance, yet add a force of <span class="math">\(2\delta\Delta_{\rm fwd}\)</span>.</strong> The experiment shows how dangerous that extra force can be.</p>
-<blockquote><strong>Insight: The dual branches partially cancel the request for self-reflow.</strong> For sample <span class="math">\(i\)</span> the consistency coefficient is <span class="math">\(2r_i-1\)</span>. When group mean goodness is 0.5, <span class="math">\(\sum_i(2r_i-1)=0\)</span>. But coefficients summing to zero do not make gradient vectors sum to zero. The residual can still be dangerous. We need another way to stabilize training.</blockquote>
+<blockquote><strong>Insight: The dual branches partially cancel the request for self-reflow (the consistency force).</strong> For sample <span class="math">\(i\)</span> the consistency coefficient is <span class="math">\(2r_i-1\)</span>. When group mean goodness is 0.5, <span class="math">\(\sum_i(2r_i-1)=0\)</span>. But coefficients summing to zero do not make gradient vectors sum to zero. The residual can still be dangerous. In other words, a zero sum of the consistency coefficients is necessary for their gradients to cancel, but far from sufficient! We need another way to stabilize training.</blockquote>
 
 <h4 id="en-nft-restoration-role">3.2.3 Why keep the old policy behind the current one?</h4>
 
@@ -774,7 +750,7 @@ f&=2\beta w(u-v_f)+2\beta w(v_f-v_{\rm old})+2\beta^2(v_{\rm old}-v_\theta)\\
 </details>
 
 <p><strong>The key to NFT and forward-process RL is this force decomposition.</strong> The first two terms are the reward guidance and harmful consistency force we just analyzed. The third is new: <strong>restoration</strong>. <span class="math">\(2\beta^2(v_{\rm old}-v_\theta)\)</span> always points toward old. Unlike the consistency force, its coefficient never changes sign with reward. As long as the old policy’s reward has not collapsed, think of it as a safe pull that competes with the dangerous consistency force through <a href="#en-detail-2">gradient competition</a>.</p>
-<p>Pure on-policy NFT takes one update per rollout. Before that update <span class="math">\(v_\theta=v_{\rm old}\)</span>, so restoration is zero. EMA keeps a lagged reference across rollouts. <strong>EMA is not a force. It keeps the restoration term active.</strong> What matters here is the old anchor in the loss, not the data generated by old. <a href="#en-nft-center-figure">Figure 6C</a> separates the two by keeping those samples and changing only the reference in the loss.</p>
+<p>Pure on-policy NFT takes one update per rollout. Before that update <span class="math">\(v_\theta=v_{\rm old}\)</span>, so restoration is zero. EMA keeps a lagged reference across rollouts. <strong>EMA is not a force. It keeps the restoration term active.</strong> What matters here is the old anchor in the loss, not the data generated by old. <a href="#en-nft-center-figure">Figure 6C</a> demonstrates this: we kept the samples generated by the old policy and changed only the old-policy anchor in the loss. Reward still collapsed.</p>
 <blockquote id="en-detail-10"><strong>Insight: Restoration is the fundamental difference between on-policy and off-policy strategies in diffusion RL.</strong> For these positive-MSE objectives, off-policy updates activate a restoring gradient toward the old policy. What matters is not just where samples come from, but whether the loss resists the model’s own movement. In NFT, the restoring gradient competes with the residual consistency gradient to stabilize training.</blockquote>
 <p><strong>Discussion 1: Different ways to go off-policy.</strong> Multiple updates on the same rollout also create an off-policy setting. The first moves the current model away from frozen old, so later updates have restoration (<a href="#en-clean-self-reflow">Figure 7C</a>). EMA is only one way to retain a reference.</p>
 <p><strong>Discussion 2: Do later Flow-GRPO updates also pull the model back?</strong> The same initial push can come from a negative MSE (Flow-GRPO) or positive regression toward a mirrored target (NFT). Once the model moves, the former resists restoration and the latter reinforces it. Even identical on-policy gradients can behave differently off-policy depending on the MSE interface (<a href="#en-nft-mirror-geometry">Supplementary Figure 1</a>).</p>
@@ -797,7 +773,7 @@ f_{\rm repel}&=-2e+2d.
 <p>Flow-GRPO uses signed MSE. The displacement term changes sign with the weight, so restoration and anti-restoration may largely cancel across states when positive and negative samples balance. NFT and ART use positive MSE.</p>
 </details>
 
-<p><strong>Which problems in forward-process RL are still open?</strong></p>
+<p id="en-nft-open-questions"><strong>Which problems in forward-process RL are still open?</strong></p>
 <ol><li>The hidden forward–reverse consistency force alone can collapse reward.</li><li>Dual branches and reward centering help cancel it across samples but not necessarily at each state. Estimating the importance normalizer q(s) would let us weight the branches to cancel it at each state, but that estimate is hard to scale.</li><li>NFT relies on restoration to resist the residual. Too little may fail to contain dangerous gradients; too much can suppress reward improvements and slow learning.</li><li>With EMA we have to tune that balance by hand so it can handle dangerous gradients when they appear. This limits scalability.</li></ol>
 
 <blockquote class="paper-research"><strong>Valuable Research Direction</strong>
@@ -807,7 +783,7 @@ f_{\rm repel}&=-2e+2d.
 
 <h3 id="en-art-longrun">3.3 How does DiffusionART address the limitations of conventional forward RL?</h3>
 
-<p><strong>A quick introduction to <a href="https://arxiv.org/abs/2610.12572">DiffusionART</a>.</strong> Within each prompt group, compute the covariance between rewards and endpoints and normalize it to unit RMS. Add this shared guidance to the frozen velocity cached during rollout to get <span class="math">\(v_{\rm tgt}^{\rm ART}(s)=v_{\rm old}(s)+G(c)\)</span>. Split the rollout samples into two disjoint minibatches. Take two updates on states from the reverse trajectories with targets frozen, activating restoration.</p>
+<p><strong>A quick introduction to <a href="https://arxiv.org/abs/2610.12572">DiffusionART</a>.</strong> Within each prompt group, compute the covariance between rewards and endpoints and normalize it to unit RMS. Add this shared guidance to the frozen velocity cached during rollout to get <span class="math">\(v_{\rm tgt}^{\rm ART}(s)=v_{\rm old}(s)+G(c)\)</span>. Split the rollout samples into two disjoint minibatches. Take two updates on states from the reverse trajectories with targets frozen, activating restoration. <strong>Why call this mixed forward–reverse RL? Its reward guidance draws on the <a href="#eq-en-nft-mean-forces">covariance guidance in endpoint regression</a>, but it updates the model at states the reverse process actually visits, avoiding the mismatch between training and inference state distributions.</strong></p>
 <p>Compared with DiffusionNFT, ART changes two things: the form of guidance, especially its direction, and the form of restoration.</p>
 <h4 id="en-nft-art-dynamics">3.3.1 Guidance: where does on-policy NFT become unstable?</h4>
 <p>The constant-weight experiment in <a href="#en-clean-self-reflow">Figure 7A</a> showed that the consistency force alone can collapse reward. Let’s return to our <a href="#en-detail-1">three magnitudes and two ratios</a> and look closer. If a gradient spike brings down on-policy NFT, at which stage does it appear?</p>
@@ -830,7 +806,7 @@ f_{\rm repel}&=-2e+2d.
 
 <figure class="figure-compact insight-plot figure-wide" id="en-art-restoration-longrun" data-figure="insight-fig7" data-paper-figure="7"><img src="/assets/blog/diffusion-rl/insight-1215-fig7.png" width="2340" height="550" alt="Guidance versus restoration during the second ART update" loading="lazy"><figcaption>Figure 9. Can ART’s restoration keep up with guidance? We compare both forces on the same diagnostic states at each second update. Left and center: per-state response and aggregation retention. Right: a ratio above 1 means restoration has the larger aggregate gradient norm before Adam.</figcaption></figure>
 
-<p><strong>Why can restoration stay highly responsive when guidance grows more sensitive?</strong> Guidance asks for a change. Restoration asks to undo exactly the change the model just made. For a state in the second update, let <span class="math">\(J_i\)</span> be the velocity Jacobian with respect to parameters. The first parameter update <span class="math">\(\Delta\theta\)</span> induces the following velocity change and restoring gradient:</p>
+<p><strong><a href="#en-art-restoration-longrun">Figure 9a</a> shows how ART’s restoration adapts. Why can restoration stay highly responsive when guidance grows more sensitive?</strong> Guidance asks for a change. Restoration asks to undo exactly the change the model just made. For a state in the second update, let <span class="math">\(J_i\)</span> be the velocity Jacobian with respect to parameters. The first parameter update <span class="math">\(\Delta\theta\)</span> induces the following velocity change and restoring gradient:</p>
 <div class="math">\[
 d_i\approx J_i\Delta\theta,\qquad
 -J_i^\top d_i\approx-J_i^\top J_i\Delta\theta.
@@ -840,11 +816,11 @@ d_i\approx J_i\Delta\theta,\qquad
 
 <h4 id="en-nft-art-tradeoff">3.3.3 NFT vs. ART: strengths, limitations, and when to use each</h4>
 
-<p><strong>ART’s limitation.</strong> ART uses the covariance estimated from all endpoints for a prompt (global) to approximate the covariance given each <span class="math">\(x_t\)</span> (conditional). We call the difference the <strong>global–conditional covariance gap</strong>.</p>
+<p><strong>ART’s limitation.</strong> ART uses the covariance estimated from all endpoints for a prompt (global) to approximate the covariance given each <span class="math">\(x_t\)</span> (conditional). We call the difference the <strong>global–conditional covariance gap</strong>. Adaptive restoration can readily keep this bias fully under control, but the bias still takes up part of the aggregate gradient that could otherwise go toward improving reward.</p>
 
-<p><strong>NFT makes the opposite trade-off.</strong> Recall the <a href="#eq-en-nft-mean-forces">two-branch decomposition</a>. NFT retains each state’s own reward covariance but introduces a different bias: the ideal velocity <span class="math">\(v_f(s)\)</span> defined by re-noising can differ from the model’s actual denoising velocity <span class="math">\(v_{\rm old}(s)\)</span>. If this <strong>forward–reverse consistency gap</strong> vanishes, so does this bias in NFT’s guidance. The larger the gap, the more NFT’s consistency force risks damaging capabilities the model has already learned.</p>
+<p><strong>NFT makes the opposite trade-off.</strong> Recall the <a href="#eq-en-nft-mean-forces">two-branch decomposition</a>. NFT retains each state’s own reward covariance but introduces a different bias: the ideal velocity <span class="math">\(v_f(s)\)</span> defined by re-noising often differs during post-training from the model’s actual denoising velocity <span class="math">\(v_{\rm old}(s)\)</span>. If this <strong>forward–reverse consistency gap</strong> vanishes, so does this bias in NFT’s guidance. The larger the gap, the more NFT’s consistency force risks damaging capabilities the model has already learned.</p>
 
-<p id="en-few-step"><strong>Why do we favor ART after few-step distillation?</strong> <a href="https://arxiv.org/abs/2202.00512">Few-step distillation</a> teaches a model to reach in one large step what used to take several small ones. Taking that step accurately does not require the model to follow the velocity field defined by independent re-noising.</p>
+<p id="en-few-step"><strong>Why do we favor ART after few-step distillation?</strong> <a href="https://arxiv.org/abs/2202.00512">Few-step distillation</a> teaches a model to reach in one large step what used to take several small ones. <em>The behavior that few-step distillation calls for is inherently at odds with forward consistency.</em> Consider a single step from pure noise. Under forward consistency, every initial noise sample (seed) lands at the same endpoint: the mean of the endpoint distribution. After distillation, different seeds should instead recover the full distribution.</p>
 
 <details class="derivation paper-note" id="en-one-step-euler">
 <summary>Why would a single step from pure noise send every seed to the same point?</summary>
@@ -861,14 +837,16 @@ v_{\rm fwd}^{\rm old}(\epsilon,1,c)
 <p>One full Euler step sends every seed to the same conditional mean (see <a href="https://arxiv.org/abs/2410.12557">Figure 2 of Frans et al.</a>). A one-step model that generates diverse samples must learn a seed-dependent displacement <span class="math">\(T(\epsilon,c)-\epsilon\)</span>, where <span class="math">\(T(\epsilon,c)\)</span> is the endpoint assigned to that seed.</p>
 </details>
 
-<p>We have seen NFT impair few-step generation after distillation. <a href="https://arxiv.org/html/2607.15273v1">Huang et al. (MeanFlowNFT, Figure 4)</a> also observed early collapse when applying NFT directly to several few-step generators. We see two possible sources of interference:</p>
+<p>We have often seen NFT impair few-step generation after distillation. <a href="https://arxiv.org/html/2607.15273v1">Huang et al. (MeanFlowNFT, Figure 4)</a> also observed early collapse when applying NFT directly to several few-step generators. We see two possible sources of interference:</p>
 <ol>
-<li><strong>Training–inference mismatch.</strong> The <span class="math">\(x_t\)</span> that NFT constructs by re-noising an endpoint is atypical of the reverse process at that timestep. Training and inference therefore see different state distributions.</li>
+<li id="en-state-mismatch"><strong>Training–inference mismatch.</strong> The <span class="math">\(x_t\)</span> that NFT constructs by re-noising an endpoint is atypical of the reverse process at that timestep. Training and inference therefore see different state distributions.</li>
 <li><strong>Interference from the consistency force.</strong> Even at the same state, the residual consistency force can push the model’s velocity away from the direction it learned to take a large step.</li>
 </ol>
 <p>ART trains on the states the few-step sampler actually visits and adds reward guidance to the student’s own <span class="math">\(v_{\rm old}\)</span>. It neither re-noises endpoints to construct training states nor exerts a force toward forward consistency, avoiding both sources of interference.</p>
 
-<blockquote><strong>Which would we choose?</strong> Near forward consistency, a well-tuned NFT may provide less biased guidance that better fits each state. The further the model departs from forward consistency, the more likely NFT’s consistency force is to interfere with how the model has learned to denoise, and the more attractive ART becomes.</blockquote>
+<blockquote><strong>The trade-off between ART and NFT.</strong> Near forward consistency, a well-tuned NFT may provide less biased guidance that better fits each state. The further the model departs from forward consistency, the more likely NFT’s consistency force is to interfere with how the model has learned to denoise, and the more attractive ART becomes. <a href="#en-bias-tradeoff">Figure 10</a> illustrates this trade-off conceptually.</blockquote>
+
+<figure id="en-bias-tradeoff" data-figure="bias_tradeoff" class="figure-compact figure-small insight-plot"><img src="/assets/blog/diffusion-rl/nft_art_bias_tradeoff.png" width="1860" height="930" loading="lazy" alt="Conceptual comparison: NFT’s consistency bias rises from zero as the model departs from forward consistency. ART’s global–conditional gap is shown as a low horizontal line."><figcaption>Figure 10. Guidance bias in NFT and ART (schematic). The horizontal axis shows how far the model is from forward consistency. To isolate this effect, we hold ART’s global–conditional covariance gap fixed.</figcaption></figure>
 
 <h3 id="en-art-flash">3.4 Making training even faster: DiffusionART-Flash</h3>
 
@@ -895,9 +873,9 @@ v_{\rm fwd}^{\rm old}(\epsilon,1,c)
 <p>For the definition of <span class="math">\(G(c)\)</span> and the timestep weights and mask in <span class="math">\(w(s_t)\)</span>, see the <a href="https://arxiv.org/abs/2610.12572">DiffusionART paper</a>.</p>
 </div>
 
-<p>Recall the <a href="#en-gate-transfer">LoRA gating experiment in Figure 4</a>. Parameter sharing lets even untrained timesteps benefit. On <a href="https://arxiv.org/abs/2412.03603">HunyuanVideo</a> (13B), Flash uses only <strong>one eighth</strong> as many sample–timestep pairs per update (2 steps instead of 16), yet training VQ and MQ track full ART closely (<a href="#en-hunyuan-art-flash">Figure 10</a>).</p>
+<p>Recall the <a href="#en-gate-transfer">LoRA gating experiment in Figure 4</a>. Parameter sharing lets even untrained timesteps benefit. On <a href="https://arxiv.org/abs/2412.03603">HunyuanVideo</a> (13B), Flash uses only <strong>one eighth</strong> as many sample–timestep pairs per update (2 steps instead of 16), yet training VQ and MQ track full ART closely (<a href="#en-hunyuan-art-flash">Figure 11</a>).</p>
 
-<figure class="figure-compact insight-plot figure-small" id="en-hunyuan-art-flash" data-figure="hunyuan_art_flash_comparison" data-paper-figure="8"><img src="/assets/blog/diffusion-rl/insight-1215-fig8.png" width="2340" height="660" alt="Full-trajectory ART and Flash on HunyuanVideo" loading="lazy"><figcaption>Figure 10. Two high-noise positions versus all 16 steps. Left: visual quality. Right: motion quality. The rewards have equal weight. Both methods generate full trajectories. The horizontal axis shows training steps.</figcaption></figure>
+<figure class="figure-compact insight-plot figure-small" id="en-hunyuan-art-flash" data-figure="hunyuan_art_flash_comparison" data-paper-figure="8"><img src="/assets/blog/diffusion-rl/insight-1215-fig8.png" width="2340" height="660" alt="Full-trajectory ART and Flash on HunyuanVideo" loading="lazy"><figcaption>Figure 11. Two high-noise positions versus all 16 steps. Left: visual quality. Right: motion quality. The rewards have equal weight. Both methods generate full trajectories. The horizontal axis shows training steps.</figcaption></figure>
 
 <div hidden="hidden" data-box-start="flash"></div>
 
@@ -944,9 +922,9 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 <blockquote id="en-detail-11"><strong>Insight: When does the strength of a force matter?</strong> Our mental model raises two questions throughout this post: how strong is each force, and how do they compete? As we saw when discussing <a href="#en-detail-2">relative scale</a>, strength matters most when forces compete. Let’s look at two practical examples.</blockquote>
 
 <h3 id="en-force-competition-role">4.1 How should we tune β in DiffusionNFT?</h3>
-<p>In DiffusionNFT, <span class="math">\(\beta\)</span> controls the scale of guidance. Here is a puzzling experiment. Switch off EMA so restoration appears only on the second update. Vary <span class="math">\(\beta\)</span> with one or two updates per rollout. With one, reward rises at almost the same speed. With two, the difference is striking: <span class="math">\(\beta=0.1\)</span> learns much faster than <span class="math">\(\beta=1\)</span> but is also less stable (<a href="#en-force-competition">Figure 11A</a>).</p>
+<p>In DiffusionNFT, <span class="math">\(\beta\)</span> controls the scale of guidance. Here is a puzzling experiment. Switch off EMA so restoration appears only on the second update. Vary <span class="math">\(\beta\)</span> with one or two updates per rollout. With one, reward rises at almost the same speed. With two, the difference is striking: <span class="math">\(\beta=0.1\)</span> learns much faster than <span class="math">\(\beta=1\)</span> but is also less stable (<a href="#en-force-competition">Figure 12A</a>).</p>
 
-<figure class="figure-compact insight-plot figure-wide" id="en-force-competition" data-figure="force_competition" data-paper-figure="9"><img src="/assets/blog/diffusion-rl/insight-1215-fig9.png" width="2340" height="750" alt="Similar first-update displacements but different second-update gradient ratios" loading="lazy"><figcaption>Figure 11. A: Training OCR against optimizer step for one update (solid) and two disjoint updates (dashed) per rollout. B: MSE of the velocity change after the first update and the restoration-to-guidance gradient norm ratio at the second.</figcaption></figure>
+<figure class="figure-compact insight-plot figure-wide" id="en-force-competition" data-figure="force_competition" data-paper-figure="9"><img src="/assets/blog/diffusion-rl/insight-1215-fig9.png" width="2340" height="750" alt="Similar first-update displacements but different second-update gradient ratios" loading="lazy"><figcaption>Figure 12. A: Training OCR against optimizer step for one update (solid) and two disjoint updates (dashed) per rollout. B: MSE of the velocity change after the first update and the restoration-to-guidance gradient norm ratio at the second.</figcaption></figure>
 
 <p><strong>Why does one extra update change what β does?</strong> Divide the <a href="#eq-en-nft-three-force">three-force decomposition</a> by <span class="math">\(2\beta^2\)</span>:</p>
 
@@ -958,7 +936,7 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 \]
 </div>
 
-<p><strong>First update.</strong> <span class="math">\(v_\theta=v_{\rm old}\)</span>, so there is no restoration. Scaling guidance alone rescales the entire gradient, which <a href="https://arxiv.org/abs/1412.6980">Adam</a> largely ignores. The two models moved almost equally: at <span class="math">\(\beta=1\)</span> and <span class="math">\(0.1\)</span> the velocity changes had MSEs of <strong>0.002318 and 0.002311</strong>, respectively (<a href="#en-force-competition">Figure 11B</a>).</p>
+<p><strong>First update.</strong> <span class="math">\(v_\theta=v_{\rm old}\)</span>, so there is no restoration. Scaling guidance alone rescales the entire gradient, which <a href="https://arxiv.org/abs/1412.6980">Adam</a> largely ignores. The two models moved almost equally: at <span class="math">\(\beta=1\)</span> and <span class="math">\(0.1\)</span> the velocity changes had MSEs of <strong>0.002318 and 0.002311</strong>, respectively (<a href="#en-force-competition">Figure 12B</a>).</p>
 <p><strong>Second update.</strong> Guidance competes with restoration. Now <span class="math">\(\beta\)</span> sets their relative scale. Lowering <span class="math">\(\beta\)</span> from 1 to 0.1 divides the restoration coefficient relative to guidance by ten. The measured gradient norm ratio falls <strong>from 4.85 to 0.78</strong>. Restoration is stronger at <span class="math">\(\beta=1\)</span>; guidance is stronger at <span class="math">\(\beta=0.1\)</span>. That explains why <span class="math">\(\beta\)</span> affects speed and stability with two updates (<a href="#en-nft-anchor-figure">Supplementary Figure 3</a>).</p>
 
 <details class="derivation paper-note" id="en-restoration-case">
@@ -1011,7 +989,7 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 <p>The same intuition applies to reference MSE, except it pulls toward a fixed reference rather than the recent old policy. In continuous space, parameter sensitivity varies widely by direction. A coefficient tuned for Flow-GRPO may not suit NFT or ART.</p>
 </details>
 
-<p><strong>What coefficient would put reference and policy gradients on the same scale?</strong> Here we use model-output MSE directly as the reference penalty (our “KL”). Using the same reference gradient from <a href="#en-three-layer-probe">Table 2</a>:</p>
+<p id="en-kl-match"><strong>What coefficient would put reference and policy gradients on the same scale?</strong> Here we use model-output MSE directly as the reference penalty (our “KL”). Using the same reference gradient from <a href="#en-three-layer-probe">Table 2</a>:</p>
 <div class="math">\[
 \lambda_{\rm match}=\frac{A_{\rm guidance}}{A_{\rm ref}}
 =\begin{cases}

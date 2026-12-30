@@ -10,42 +10,42 @@
 
 <blockquote id="zh-takeaways"><strong>核心 Insight 一览</strong></blockquote>
 
-<p><strong>一、连续空间策略优化的心智模型</strong> <a href="#zh-target">§1</a>、<a href="#zh-force-competition-role">§4.1</a>、<a href="#zh-force-comparison">§4.2</a></p>
+<p><strong>一、连续空间策略优化的心智模型</strong></p>
 
 <ol start="1">
-<li>Signed MSE 是连续空间策略优化的通用训练接口：MSE target 提供的是一股力，而非真正希望拟合到达的终点。这股力会转化为参数梯度。</li>
-<li>单样本梯度响应率（Per-state Gradient Response）最能体现不同算法产生的力之间的差异。</li>
-<li>力和梯度都是矢量，既可以相加，也可以分解。这对分析算法行为有很大帮助。</li>
-<li>相对尺度决定了不同力如何竞争，也决定了合力的方向，而合力的方向是影响算法行为的关键。</li>
-<li>调节相互竞争的力（比如调 KL 系数）时，应该比较它们各自的聚合梯度，而不是 Loss 数值。</li>
+<li>Signed MSE 是连续空间策略优化的通用训练接口：MSE target 提供的是一股力，而非真正希望拟合到达的终点。这股力的作用只有提供梯度的方向和尺度。 <a href="#zh-target">§1</a></li>
+<li>单样本梯度响应率最能体现不同算法产生的力之间的差异。 <a href="#zh-three-layer-probe">§4.2</a></li>
+<li>力和梯度都是矢量，既可以相加，也可以分解。这对分析算法行为有很大帮助。 <a href="#zh-detail-1">§1.1</a></li>
+<li>相对尺度决定了不同力如何竞争，也决定了合力的方向，而影响算法行为的关键是合力的方向，而非大小。 <a href="#zh-detail-2">§1.2</a></li>
+<li>调节相互竞争的力（比如调 KL 系数）时，应该比较它们各自的聚合梯度，而不是力的大小或 Loss 数值。因为不同方向的力激起的梯度可以差几个量级。这是连续空间 RL 区别于离散空间 RL的特点。 <a href="#zh-kl-match">§4.2</a></li>
 </ol>
 
-<p><strong>二、Reverse RL：信用分配与 Timestep Selection</strong> <a href="#zh-detail-5">§2.3</a>、<a href="#zh-detail-6">§2.4</a>、<a href="#zh-detail-7">§2.5</a></p>
+<p><strong>二、Reverse RL：信用分配与 Timestep Selection</strong></p>
 
 <ol start="6">
-<li>去噪 MDP 是一个特殊的 MDP：去噪时间步能够为我们提供关于 Prompt-group Baseline 估计误差的先验，而这个误差直接影响信用分配的准确性。</li>
-<li>得益于参数共享，只训练少数时间步，也可以让其他所有时间步受益。</li>
-<li>Flow-GRPO-Fast 利用这一先验，在 Action Credit 更明确的位置训练，让 Reward-improving Gradient 在聚合梯度中占据更大的份额，并通过参数共享将训练收益传递到所有时间步，从而系统性地提高训练效率。</li>
-<li>Flow-GRPO-Fast 对训练时间步的选择非常敏感，尤其是在视频任务中。如果不手动调参，Reward 往往不会上升。</li>
+<li>去噪 MDP 是一个特殊的 MDP：去噪时间步能够为我们提供关于 Prompt-group Baseline 估计误差的先验，而这个误差直接影响信用分配的准确性。 <a href="#zh-detail-5">§2.3</a></li>
+<li>得益于参数共享，只训练少数时间步，也可以让其他所有时间步受益。 <a href="#zh-gate-transfer">§2.4</a></li>
+<li>Flow-GRPO-Fast 利用这一先验，在 Action Credit 更明确的位置训练，让 Reward-improving Gradient 在聚合梯度中占据更大的份额，并通过参数共享将训练收益传递到所有时间步，从而系统性地提高训练效率。 <a href="#zh-detail-7">§2.5</a></li>
+<li>Flow-GRPO-Fast 对训练时间步的选择非常敏感，尤其是在视频任务中。如果不手动调参，Reward 往往不会上升。 <a href="#zh-video-window">§2.5</a></li>
 </ol>
 
-<p><strong>三、Forward RL：Endpoint Regression、双分支与恢复力</strong> <a href="#zh-detail-8">§3.1</a>、<a href="#zh-detail-9">§3.2.1</a>、<a href="#zh-nft-centering">§3.2.2</a>、<a href="#zh-nft-restoration-role">§3.2.3</a></p>
+<p><strong>三、Forward RL：Endpoint Regression、双分支与恢复力</strong></p>
 
 <ol start="10">
-<li>Forward RL 将预训练 Loss 与重要性采样相结合，来拟合经过 Reward Tilt 的 Endpoint 分布。</li>
-<li>这一目标不可避免地引入了一个前向–反向一致性力（Consistency Force），仅这一股力就可以导致 Reward 崩溃。</li>
-<li>DiffusionNFT 的正负双分支和 Reward Centering 有助于在跨样本聚合时抵消这股力，但由于每个 state 下重要性采样的归一化因子很难估计，我们很难在每个 state 上将这股力完全抵消。</li>
-<li>线性重新加噪可能导致训练和推理时的 state 分布不一致。</li>
-<li>在合理的 Loss 设计下，连续空间中 Off-policy 和 On-policy RL 最本质的区别是恢复力（Restoration），即将模型拉回 Old Policy 的力。</li>
-<li>恢复力既会抵消危险梯度，也会抵消 Reward-improving Gradient，因此它可以稳定训练，却也可能减慢学习速度。</li>
+<li>Forward RL 将预训练 Loss 与重要性采样相结合，来拟合经过 Reward Tilt 的 Endpoint 分布。 <a href="#zh-detail-8">§3.1</a></li>
+<li>这一目标不可避免地引入了一个前向–反向一致性力（Consistency Force），在 post-train 场景下，仅这一股力就可以导致 Reward 崩溃。 <a href="#zh-nft-demystifying">§3.2</a></li>
+<li>DiffusionNFT 的正负双分支和 Reward Centering 有助于在跨样本聚合时抵消这股力，但由于每个 state 下重要性采样的归一化因子很难估计，我们很难在每个 state 上将这股力完全抵消。 <a href="#zh-detail-9">§3.2.1</a>、<a href="#zh-nft-centering">§3.2.2</a></li>
+<li>线性重新加噪可能导致训练和推理时的 state 分布不一致。 <a href="#zh-state-mismatch">§3.3.3</a></li>
+<li>在合理的 Loss 设计下，连续空间中 Off-policy 和 On-policy RL 最本质的区别是恢复力（Restoration），即将模型拉回 Old Policy 的力。 <a href="#zh-nft-restoration-role">§3.2.3</a></li>
+<li>恢复力既会抵消危险梯度，也会抵消 Reward-improving Gradient，因此它可以稳定训练，却也可能减慢学习速度。 <a href="#zh-force-competition-role">§4.1</a></li>
 </ol>
 
-<p><strong>四、Mixed Forward-Reverse RL</strong> <a href="#zh-art-longrun">§3.3</a>、<a href="#zh-nft-art-tradeoff">§3.3.3</a>、<a href="#zh-art-flash">§3.4</a></p>
+<p><strong>四、Mixed Forward-Reverse RL</strong></p>
 
 <ol start="16">
-<li>DiffusionART 在梯度聚合之前就消除了一致性力，代价是在 guidance 中引入了条件分布与边际分布之间的偏差（Conditional–Marginal Bias）。</li>
-<li>每轮 Rollout 进行两次更新，可以引入一股在单样本梯度响应率和模型漂移（Drift）两方面都能自适应的恢复力，从而在无需调节 EMA 恢复强度的情况下，显著减弱这一偏差的影响。</li>
-<li>模型越偏离线性重新加噪所要求的前向一致性，Forward RL 就越可能破坏模型已有的能力。少步蒸馏后的模型就是一个很重要的例子。</li>
+<li>DiffusionART 在梯度聚合之前就消除了一致性力，代价是在 guidance 中引入了条件分布与边际分布之间的偏差（Conditional–Marginal Bias）。 <a href="#zh-nft-art-tradeoff">§3.3.3</a></li>
+<li>每轮 Rollout 进行两次更新，可以引入一股在单样本梯度响应率和模型漂移（Drift）两方面都能自适应的恢复力，从而在无需调节 EMA 恢复强度的情况下，显著减弱这一偏差的影响。 <a href="#zh-restoration-rescue">§3.3.2</a></li>
+<li>模型越偏离线性重新加噪所要求的前向一致性，Forward RL 就越可能破坏模型已有的能力。少步蒸馏后的模型就是一个很重要的例子。 <a href="#zh-few-step">§3.3.3</a></li>
 </ol>
 
 <div hidden="hidden" data-box-end="takeaways"></div>
@@ -56,7 +56,7 @@
 
 <p><strong>Target 是梯度提供器，不是目的地。</strong> Flow matching 已经给过我们一个例子：同一个含噪 state 对应多个经过它的前向速度场，MSE 的最优预测是它们的条件均值（<a href="https://arxiv.org/abs/2210.02747">Flow Matching</a>），不可能同时到达每个 target。Post-training 构造的 target 也不必是我们最终想要的速度场；它只负责提供改善 reward 的“力”的大小和方向， 并体现在梯度上。</p>
 
-<blockquote><strong>Insight：不必到达 target，也能学到有用的变化。</strong> 分析训练时，看 target 提供了什么力（方向和大小），而不是把拟合它当成最终任务。</blockquote>
+<blockquote><strong>Insight：MSE 是 Diffusion RL 的通用训练接口，MSE target 提供梯度的大小和方向。</strong> 分析训练时，看 target 提供了什么力（方向和大小），而不是把拟合它当成最终任务。</blockquote>
 
 <details class="derivation">
 <summary>Flow-GRPO 和 DiffusionNFT 的 MSE target 分别是什么？</summary>
@@ -103,8 +103,6 @@ f_i\;&\longrightarrow\;g_i=J_i^\top f_i
 
 <figure id="zh-force-overview" class="figure-compact" data-figure="force_overview"><img src="/assets/blog/diffusion-rl/force_overview.png" alt="图1：梯度映射、聚合与相对尺度" loading="lazy" width="2400" height="864"><figcaption>图1：梯度映射、聚合与相对尺度。上：输出力经 Jacobian 映射，再跨 state 聚合。下：整体缩放保持合力方向，相对加权改变方向；<span class="math">\(s=g_1+g_2\)</span>。分项力的相对尺度决定合力代表谁。</figcaption></figure>
 
-<p></p>
-
 <h3 id="zh-detail-2">1.2 相对尺度比绝对尺度更重要，因为它不会被优化器抹去</h3>
 
 <p><strong>优化器和梯度裁剪处理的是聚合后的合力</strong>。合力的所有分项一起乘同一个正数，合力方向不变；只放大其中一项，通常会改变合力方向（<a href="#zh-force-overview">图 1 下</a>）。常用的现代优化器，如<a href="https://arxiv.org/abs/1711.05101">AdamW</a>和<a href="https://kellerjordan.github.io/posts/muon/">Muon</a>， 对整体尺度都近似不敏感， 所以如果给每一个分项 loss 都乘以同一个正数， 不会显著影响训练，但是梯度聚合前所有分项的相对尺度会通过改变合力方向，直接显著影响训练。</p>
@@ -133,9 +131,9 @@ q_n&=\beta_2q_{n-1}+(1-\beta_2)h_n^2,\\
 
 </details>
 
-<p>因此，<strong>同样参与 loss，不等于同样影响更新</strong>。许多强而不相关的方向，还会稀释一个有用方向在合力中的占比。</p>
+<p>因此，<strong>参与 loss 的不同力，对总梯度的影响往往不同</strong>。许多强而不相关的方向，还会稀释一个有用方向在合力中的占比。</p>
 
-<blockquote><strong>Insight：并不是每个力都对reward有用，而有用方向必须在合力中活下来，并且尽量在总梯度占据主导。</strong> 分析 Diffusion RL，可以使用“向量分解与向量和”的心智模型，要看各个 state 上的 action 被怎样推拉、这些力怎样映射到参数，以及聚合之后谁主导、什么力成分被抵消。这是后文理解 Reverse RL 和 Forward RL 的共同起点。</blockquote>
+<blockquote><strong>Insight：并不是每个力都对 reward 有用，而有用的力必须在合力中活下来，并且尽量在总梯度中占据主导。</strong> 分析 Diffusion RL，可以使用“向量分解与向量和”的心智模型，要看各个 state 上的 action 被怎样推拉、这些力怎样映射到参数，以及聚合之后谁主导、什么力成分被抵消。这是后文理解 Reverse RL、Forward RL、混合 Reverse-Forward RL 以及 ReFL 的共同起点。</blockquote>
 
 <h2 id="zh-reverse" data-section-key="reverse">2. Reverse RL：为什么训练更少的 action，反而会系统性地学得更好？</h2>
 
@@ -210,11 +208,6 @@ f_{i,k}&=-\nabla_{v_\theta}\ell^{\rm local}_{i,k}
 
 <p>正 advantage 拉向采样 action 对应的 velocity target，负 advantage 推离它；<strong>力的相对尺度还乘着 <span class="math">\(w_k\)</span>，并不只是 advantage。</strong></p>
 
-<details class="derivation paper-note">
-<summary>限制策略更新的幅度，一定要裁剪 PPO ratio 吗？</summary>
-<p>对 Flow-GRPO 的单步高斯策略，可以直接算出新旧策略之间的 KL。<a href="https://arxiv.org/abs/2606.11025">Flow-DPPO</a> 用它判断哪些更新会让策略偏离得太远，再用 mask 挡掉这些更新。这里比较的是新旧策略，不是<a href="#zh-force-comparison">后文的冻结 reference</a>。</p>
-</details>
-
 <h3 id="zh-detail-4">2.2 哪些action真正在控制更新？</h3>
 
 <p>上面的 MSE 已经给出了线索：即使同一条轨迹的 <span class="math">\(A_i\)</span> 相同，不同 timestep 仍有不同的 <span class="math">\(w_k\)</span>、target 残差和 Jacobian。根据 <a href="#eq-zh-chain">梯度映射与聚合公式</a>，最终的合力取决于这些分项向量。我们直接测量谁在合力中留下了方向。</p>
@@ -222,8 +215,6 @@ f_{i,k}&=-\nabla_{v_\theta}\ell^{\rm local}_{i,k}
 <p>我们测了各训练denoising timestep的action的梯度模长，以及它与合力的 cosine。在一个 microbatch 的探针实验中，最后一个位置与合力的平均 cosine 为 0.948，第一个接近零。后期位置基本决定了合力方向（<a href="#zh-reverse-gradients">图 2</a>）。</p>
 
 <figure id="zh-reverse-gradients" class="figure-compact" data-figure="reverse_gradients"><img src="/assets/blog/diffusion-rl/reverse_gradients_compact.png" alt="图2：逐位置梯度模长与合力方向" loading="lazy" width="2400" height="810"><figcaption>图2：逐位置梯度模长与合力方向。浅线为 43 次探针测量，粗线为均值；测量对象是第一个 microbatch 的梯度，cosine 相对于该 microbatch 的合力。位置 0 → 8 对应从高噪声到低噪声。</figcaption></figure>
-
-<p>全文规定去噪从 t=1 走向 t=0，越靠近 1，越代表高噪声。</p>
 
 <p>相邻位置的平均 cosine 只有 0.003，说明平均协同很弱。但更重要的现象是，早期方向虽然也被训练，合力却几乎没有沿着它们走。</p>
 
@@ -244,8 +235,6 @@ w_k=\frac{\delta_k(1+\alpha^2/2)^2}{2\alpha^2}\frac{1-t_k}{t_k}.
 一张几乎生成完的图，下一步可能很难改变其质量，却仍然收到整条轨迹的 advantage。
 
 <p><strong>这时，训练信号主要在奖励“这个 action 接手了什么状态”，而不是“这个 action 做出了什么贡献”。这是直觉理解， 下面从group-based advantage的误差出发从理论层面解释：</strong></p>
-
-<p></p>
 
 <p><strong>Group-based advantage 的误差： group-based advantage 描述的是每个(s,a) 的好坏， 但是训练算法训练的是a，而没有s。</strong> 对只有终点 reward 的去噪 MDP，记第 i 条轨迹在第 k 步的 state、action 为 <span class="math">\(s_{i,k}\)</span>、<span class="math">\(a_{i,k}\)</span>，终点 reward 为 <span class="math">\(R_i\)</span>。采用标准强化学习中 MDP 对应的价值函数概念 <span class="math">\(V(s)\)</span> 和 <span class="math">\(Q(s,a)\)</span>：<span class="math">\(Q_k(s,a)\)</span> 是采取这个 action、再按 rollout policy 继续生成后的期望 reward；<span class="math">\(V_k(s)\)</span> 是在同一 state 下，对该 policy 的不同 action 取平均。真正属于当前 action 的 advantage，与 prompt group 给出的信号分别是：</p>
 
@@ -313,39 +302,39 @@ A^{\rm group}_i-A^{\rm local}_{i,k}
 \]
 </div>
 
-<p>结果：早期的组内 / 组间 STD 为 <strong>0.4543 / 0.3651</strong>；晚期变为 <strong>0.1709 / 0.5179</strong>，相对大小反转（见<a href="#zh-shared-noise">图 3 左</a>）。</p>
+<p>结果：早期的组内 / 组间 STD 为 <strong>0.4543 / 0.3651</strong>；晚期变为 <strong>0.1709 / 0.5179</strong>，相对大小反转（见<a href="#zh-prefix-spread">图 3A</a>）。</p>
 
-<p>各 prefix 的平均 reward 估计其在 probe 策略下的 V，因此组间 STD 的平方对应 <a href="#eq-zh-credit-variance">state-value 方差</a> 估计。结果支持：<strong>去燥晚期 state 价值差异更大，用一个 group mean 替代各自的 V，错配也更重。回到之前的直觉语言： RL优化的是action，但是越到去燥晚期， group based方法分配给某个(s,a) 的credit 越倾向于state本身的credit， 而非action，导致低噪声区域的group-based credit assignment 天然更差。</strong></p>
+<figure id="zh-prefix-spread" class="figure-compact figure-small" data-figure="prefix_spread"><img src="/assets/blog/diffusion-rl/prefix_spread_branch.png" alt="图 3A：从第 1 步到第 8 步，同一前缀内的 reward 差异变小，不同前缀间的差异变大" loading="lazy" width="1860" height="915"><figcaption>图 3A　固定前缀，重新采样后续轨迹。青色是同一前缀内 reward 标准差的均值，红色是不同前缀的平均 reward 的标准差。</figcaption></figure>
+
+<p>各 prefix 的平均 reward 估计其在 probe 策略下的 V，因此组间 STD 的平方对应 <a href="#eq-zh-credit-variance">state-value 方差</a> 估计。结果支持：<strong>去噪晚期 state 价值差异更大，用一个 group mean 替代各自的 V，错配也更重。回到之前的直觉语言：RL 优化的是 action，但是越到去噪晚期，group-based 方法分配给某个 (s, a) 的 credit 越倾向于 state 本身的 credit，而非 action，导致低噪声区域的 group-based credit assignment 天然更差。</strong></p>
 
 <blockquote>
 <p><strong>讨论：与LLM这种离散token空间RL的联系和区别。</strong> LLM 也有关键决策和无关紧要的动作，但 token 位置通常不足以识别关键决策。Diffusion 多了一个结构线索：噪声时间 t 告诉我们样本形成到了哪个阶段，可以据此寻找更可能具有强 action credit 的训练位置。</p>
 </blockquote>
 
 <details class="derivation">
-<summary>展开看图 3：共享 initial noise 或训练 critic，能否减小 baseline 误差？</summary>
+<summary>展开看图 3B、3C：共享 initial noise 或训练 critic，能否减小 baseline 误差？</summary>
 <blockquote>
-<p>Diffusion RL 和 LLM RL 还有一个区别是，在第一个 action 之前，initial noise 就已带来不同的起点价值。我们的实验发现，不同 initial noise 的价值差异在视频里面更为明显。根据<a href="#eq-zh-credit-variance">状态价值方差公式</a>，这会增加 advantage 估计误差，使得 credit assignment 变弱。<strong>让一个 prompt group 共享一个 initial noise 是一个解决方案</strong>。<a href="#zh-shared-noise">图3右</a>展示了这一对照：在 logged step 240，共享 initial noise 的 eval 为 <strong>0.656</strong>，独立 noise 对照为 <strong>0.527</strong>，支持先控制起点差异，再比较 action 的贡献。</p>
+<p>Diffusion RL 和 LLM RL 还有一个区别是，在第一个 action 之前，initial noise 就已带来不同的起点价值。我们的实验发现，不同 initial noise 的价值差异在视频里面更为明显。根据<a href="#eq-zh-credit-variance">状态价值方差公式</a>，这会增加 advantage 估计误差，使得 credit assignment 变弱。<strong>让一个 prompt group 共享一个 initial noise 是一个解决方案</strong>。<a href="#zh-shared-noise">图 3B</a>展示了这一对照：在 logged step 240，共享 initial noise 的 eval 为 <strong>0.656</strong>，独立 noise 对照为 <strong>0.527</strong>，支持先控制起点差异，再比较 action 的贡献。</p>
 </blockquote>
-<figure id="zh-shared-noise" class="figure-compact" data-figure="prefix_spread"><img src="/assets/blog/diffusion-rl/prefix_spread_compact.png" alt="图3：Prefix reward spread 与共享 initial noise 的学习曲线" loading="lazy" width="2400" height="990"><figcaption>图3：左，同 prefix 内的 reward STD 均值，与不同 prefix 平均 reward 的 STD；Early / Late 对应第 1 / 8 步分叉。右，组内共享 vs 独立 initial noise，全部时步训练。</figcaption></figure>
-<p><strong>把Group-based baseline换成 state baseline，会发生什么？</strong> 我们保留 Flow-GRPO 的 PPO 裁剪目标，用 critic 预测各个 state 的价值，将 advantage 改为基于 <span class="math">\(R_i-\widehat V_k(s_{i,k})\)</span> 的估计。这个历史版本的早期 train、eval reward 都升得更快：logged step 240，eval 从 group-advantage 对照的 <strong>0.527</strong> 提高到 <strong>0.664</strong>（<a href="#zh-critic-advantage">图 3b</a>）。但是critic的训练有额外开销，影响scalability。这里的实验只是揭示group-based 方法价值错配以及与噪声时间步的关系。</p>
-<figure id="zh-critic-advantage" class="figure-compact" data-figure="critic_advantage"><img src="/assets/blog/diffusion-rl/critic_advantage.png" alt="图3b：Group advantage 与 critic advantage 的学习曲线" loading="lazy" width="2400" height="900"><figcaption>图3b：Group advantage 与 PPO-style critic advantage。两者均为 SD3.5-M、<a href="https://arxiv.org/abs/2310.11513">GenEval</a>、K=24、10-step SDE rollout、LR=3e-4，无外部 CFG、KL=0；critic 版本关闭 initial-noise selection，使用 centering/STD normalization、5 轮 warmup、15 轮 ramp 和 ranking loss。左为 train，右为 eval；横轴为日志 step，保留取回曲线的实际终点，不平滑。</figcaption></figure>
+<figure id="zh-shared-noise" class="figure-compact figure-small" data-figure="shared_initial_noise"><img src="/assets/blog/diffusion-rl/shared_initial_noise_compact.png" alt="图 3B：组内共享 initial noise 与独立采样 initial noise 的 GenEval 曲线" loading="lazy" width="1860" height="870"><figcaption>图 3B　训练全部时间步时，同一 prompt 组内共享或独立采样 initial noise 对 GenEval 得分的影响。</figcaption></figure>
+<p><strong>把Group-based baseline换成 state baseline，会发生什么？</strong> 我们保留 Flow-GRPO 的 PPO 裁剪目标，用 critic 预测各个 state 的价值，将 advantage 改为基于 <span class="math">\(R_i-\widehat V_k(s_{i,k})\)</span> 的估计。这个历史版本的早期 train、eval reward 都升得更快：logged step 240，eval 从 group-advantage 对照的 <strong>0.527</strong> 提高到 <strong>0.664</strong>（<a href="#zh-critic-advantage">图 3C</a>）。但是critic的训练有额外开销，影响scalability。这里的实验只是揭示group-based 方法价值错配以及与噪声时间步的关系。</p>
+<figure id="zh-critic-advantage" class="figure-compact" data-figure="critic_advantage"><img src="/assets/blog/diffusion-rl/critic_advantage.png" alt="图 3C：Group advantage 与 critic advantage 的学习曲线" loading="lazy" width="2400" height="900"><figcaption>图 3C：Group advantage 与 PPO-style critic advantage。两者均为 SD3.5-M、<a href="https://arxiv.org/abs/2310.11513">GenEval</a>、K=24、10-step SDE rollout、LR=3e-4，无外部 CFG、KL=0；critic 版本关闭 initial-noise selection，使用 centering/STD normalization、5 轮 warmup、15 轮 ramp 和 ranking loss。左为 train，右为 eval；横轴为日志 step，保留取回曲线的实际终点，不平滑。</figcaption></figure>
 
-<p>也可以换个问法：不训练 critic，能不能直接看每一步让结果好了多少？<a href="https://arxiv.org/abs/2601.20218">DenseGRPO</a> 用 ODE 从中间状态推到终点，估计每一步带来的 reward 增量。<a href="https://arxiv.org/abs/2508.04324">TempFlow-GRPO</a> 和 <a href="https://arxiv.org/abs/2512.08153">TreeGRPO</a> 则让轨迹从同一个前缀分叉，用后续结果的差异给中间决策分配信用。</p>
+<p>也可以换个问法：不训练 critic，能不能直接看每一步让结果好了多少？比如 <a href="https://arxiv.org/abs/2601.20218">DenseGRPO</a> 用 ODE 从中间状态推到终点，估计每一步带来的 reward 增量。<a href="https://arxiv.org/abs/2508.04324">TempFlow-GRPO</a> 和 <a href="https://arxiv.org/abs/2512.08153">TreeGRPO</a> 则让轨迹从同一个前缀分叉，用后续结果的差异给中间决策分配信用。</p>
 </details>
 
 <p>把这点接回上一节，矛盾就清楚了：<strong>实际主导更新的 action，未必是能有效改变 reward 的 action，或者说 credit assignment 更差。</strong> 如果后期信号更多混入继承的 state 质量，却又被 loss 的隐式 weighting 放大，合力就可能偏向信息较弱的方向。这是高噪声训练窗口值得尝试的原因：既少做 backward，也让更有 action credit 的方向获得影响力。</p>
 
-<blockquote id="zh-noise-time-clue"><strong>Insight：</strong>高 reward 不等于高 action credit。 Prompt-group advantage 混合了“接手的 state 有多好”与“当前 action 改善了多少”。去噪后期，前者可能更强、后者却更弱；Flow-GRPO 的低噪声加权还可能让这些 credit 较弱的动作主导更新。反过来，Diffusion 的噪声时间提供了一个结构线索：选择高噪声训练窗口，可能同时减少计算，并让更有 reward 杠杆的动作在聚合梯度中获得更大影响力。</blockquote>
+<blockquote id="zh-noise-time-clue"><strong>Insight：group-based reverse RL 的信用分配问题很大。</strong> Prompt-group advantage 混合了“接手的 state 有多好”与“当前 action 改善了多少”。去噪后期，前者更强、后者却更弱；Flow-GRPO 的低噪声加权还可能让这些 credit 较弱的动作主导更新。反过来，Diffusion 的噪声时间提供了一个结构线索：选择高噪声训练窗口，可能同时减少计算，并让更有 reward 杠杆的动作在聚合梯度中获得更大影响力。</blockquote>
 
-<h3 id="zh-detail-6">2.4 训练的位置，不一定是收益出现的位置</h3>
+<h3 id="zh-detail-6">2.4 收益出现的位置不止是被训练的位置！</h3>
 
 <p>我们做一个很tricky的实验： 利用<a href="https://arxiv.org/abs/2106.09685">LoRA</a> training的特性来分离“哪些timestep被送进去训练”和“训练影响到哪些timestep”。 <em>只在某一步训练 LoRA</em>，但根据全局参数共享，同一套参数也能作用于其他时步。<em>推理时，通过逐时步开启或关闭 LoRA，控制这次训练得到的函数变化在哪里生效</em>。具体地， 我们做两组实验， 分别只训练第一个timestep（即非常高噪声的区域）和第八个timestep（非常低噪声的区域），对于两组训练结果， 在eval推理的时候分别比较（<a href="#zh-gate-transfer">图 4</a>）：</p>
 
-<p></p>
-
 <ul><li><strong>全部timestep都关闭LoRA</strong>：相当于没有训练。</li><li><strong>只开七个未训练位置</strong>：训练第 1 步的组开第 2–8 步，训练第 8 步的组开第 1–7 步。</li><li><strong>只开第 1 步或只开第 8 步：</strong>如果只让被训练的timestep影响到那一个timestep，会如何？</li><li><strong>全部开启</strong>：探究被训练timestep对全部timestep的共同作用效果。</li></ul>
 
-<figure id="zh-gate-transfer" class="figure-compact" data-figure="gate_transfer"><img src="/assets/blog/diffusion-rl/gate_matrix_ocr_updated.png" alt="图4：只训练第一步或第八步，比较七个未训练位置启用 LoRA 的 OCR 收益" loading="lazy" width="4800" height="1860"><figcaption>图4：120 rollout 后的 LoRA 时步干预。左只训练第 1 步，七个未训练位置为第 2–8 步；右只训练第 8 步，七个未训练位置为第 1–7 步。纵轴为相对全部关闭 LoRA 的 OCR 增量，误差线为64条固定 prompts 上配对差值的一个标准误。两组 all-off 基线均为0.064。</figcaption></figure>
+<figure id="zh-gate-transfer" class="figure-compact" data-figure="gate_transfer"><img src="/assets/blog/diffusion-rl/gate_matrix_ocr_updated.png" alt="图4：只训练第一步或第八步，比较七个未训练位置启用 LoRA 的 OCR 收益" loading="lazy" width="4800" height="1860"><figcaption>图4：120 rollout 后的 LoRA 时步干预。左只训练第 1 步，七个未训练位置为第 2–8 步；右只训练第 8 步，七个未训练位置为第 1–7 步。纵轴为相对全部关闭 LoRA 的 OCR 增量。两组 all-off 基线均为0.064。</figcaption></figure>
 
 <p>有如下几个有信息量的观察：</p>
 
@@ -361,13 +350,9 @@ A^{\rm group}_i-A^{\rm local}_{i,k}
 
 > **Insight：选择训练时步，是选择梯度来源，不是限定收益出现的位置。** 有效的动作信号可以通过共享参数，在其他时步生效。
 
-<p></p>
-
 <h3 id="zh-detail-7">2.5 理解 Flow-GRPO-Fast：更高效的Reverse RL算法， 缓解信用分配问题</h3>
 
-<p>前面的矛盾是：低噪声 action 容易接收到 state 已经携带的 reward，却可能主导更新。<strong><a href="https://github.com/yifan123/flow_grpo#flow-grpo-fast">Flow-GRPO-Fast</a> 在固定高噪声区域内随机选少数几个训练位置，把有限的 backward 留给更可能改变结果的 action。</strong> </p>
-
-<p>同样只训练部分时步，<a href="https://arxiv.org/abs/2507.21802">MixGRPO</a> 用滑动窗口决定在哪些位置探索和更新。我们这里进一步用上了噪声时间给出的先验，先限定高噪声区，再从中选时步。</p>
+<p>前面的矛盾是：低噪声 action 容易接收到 state 已经携带的 reward，却可能主导更新。<strong><a href="https://github.com/yifan123/flow_grpo#flow-grpo-fast">Flow-GRPO-Fast</a> 在固定高噪声区域内随机选少数几个训练位置，把有限的总梯度容量留给 action credit 更好的位置。</strong></p>
 
 <p>设完整轨迹有 N 个转移，固定高噪声候选区域 <span class="math">\(\mathcal H_\tau=\{k:\tau\leq t_k&lt;1\}\)</span>，其中 τ&gt;0 是噪声时间阈值；只考虑前文可计算随机转移密度的位置。从候选区域中均匀、无放回地选 m 个位置，不要求连续。选中位置随机探索，其他位置确定性生成；保留前面的 group advantage 与 PPO ratio，只在选中的位置上训练：</p>
 
@@ -381,7 +366,7 @@ L_{\rm Fast}&=-\frac{1}{Gm}\sum_{i=1}^{G}\sum_{k\in\mathcal W}
 \]
 </div>
 
-**伪代码：Flow-GRPO Fast 的高噪声训练核心**
+<p><strong>伪代码：Flow-GRPO-Fast 的高噪声训练核心</strong></p>
 
 ```text
 输入：rollout sampler、噪声时间阈值 τ、训练位置数 m、group size G
@@ -396,9 +381,7 @@ L_{\rm Fast}&=-\frac{1}{Gm}\sum_{i=1}^{G}\sum_{k\in\mathcal W}
   对 PPO clipped loss 做 backward，按既定累积方式更新参数
 ```
 
-<blockquote>
-<p><strong>视频任务会放大 credit assignment 的问题，Flow-GRPO-Fast对训练时间步的调参非常敏感， 特别是视频任务里面。</strong>当有效 action credit 集中在极高噪声区域时，其他位置的更新很难改善 reward。Flow-GRPO-Fast 虽然减少了训练步数，但如果窗口没有选对，credit assignment 仍可能差到reward几乎无法上涨。时间步的选择是一个需要调的超参数，在我们的经验里面， 视频任务的时间步需要选到0.95-1的区间。</p>
-</blockquote>
+<blockquote id="zh-video-window"><strong>讨论：视频任务会放大 credit assignment 的问题，Flow-GRPO-Fast 对训练时间步的调参非常敏感。</strong>当有效 action credit 集中在极高噪声区域时，其他位置的更新很难改善 reward。Flow-GRPO-Fast 虽然减少了训练步数，但如果窗口没有选对，credit assignment 仍可能差到 reward 几乎无法上涨。时间步的选择是一个需要调的超参数，根据我们的经验，视频任务的时间步最好选在 0.95–1 的区间。</blockquote>
 
 <details class="derivation">
 <summary>选时步是硬加权。如果保留所有时步，能不能做软加权？</summary>
@@ -435,13 +418,11 @@ f_{i,k}&=A_i\delta_k b_{t_k}\xi_{i,k}\times
 
 <figure id="zh-reverse-learning" class="figure-compact" data-figure="reverse_learning"><img src="/assets/blog/diffusion-rl/reverse_learning_compact.png" alt="图5：分母对照与 Flow-GRPO Fast 对比 Naive Flow-GRPO" loading="lazy" width="2400" height="930"><figcaption>图5：左，全部时步训练，去掉方差分母更早取得 reward 提升；右，Flow-GRPO Fast 的早期 3 步窗口与 Naive Flow-GRPO 对比。横轴为日志 step，纵轴为 GenEval score。</figcaption></figure>
 
-<p></p>
-
 <blockquote><strong>Insight：让对 reward 更有因果贡献的 action，在总梯度里占更大比重。</strong> Flow-GRPO-Fast 通过只训练高噪声 action，集中保留这些有效信号， 系统性地改善信用分配问题（见<a href="#zh-reverse-learning">图 5</a>）；共享参数更新再把它们带到未训练的 state，让低噪声速度场也受益。</blockquote>
 
 <details class="derivation">
 <summary>是不是所有 reward model 都只需要训练高噪声时步？</summary>
-<p>注意，它能有效的本质是得益于Diffusion去燥过程这个MDP的特殊（<a href="#zh-noise-time-clue">结构线索，见2.3</a>），让我们有了一些可利用的先验信息， 缓解信用分配问题。但仍然不是从根源解决Reverse-Process RL信用分配的根本局限。并且， 也不能在所有场景下一味无脑地只训练高噪声，还需要尊重reward model的性质：因为我们优化的是<span class="math">\(R(x_0)\)</span>， 而timestep t 能告诉我们的是<span class="math">\(x_0\)</span>。所以需要分析<span class="math">\(R(x_0)\)</span>会响应<span class="math">\(x_0\)</span>的哪些成分。我们的经验是：高噪声区域很大程度上决定了<span class="math">\(x_0\)</span>欧氏空间的大体位置， 这个信息几乎一定是会引起reward model的高度响应的，所以Flow-GRPO-Fast思路几乎可以快速提升reward到一定水平。 但部分Reward Model 对<span class="math">\(x_0\)</span> 欧氏空间位置的细小变化仍然敏感，所以在这种情况下适当加入中低噪声的action训练， 对提高reward上限有帮助。</p>
+<p>注意，它能有效的本质是得益于Diffusion去噪过程这个MDP的特殊（<a href="#zh-noise-time-clue">结构线索，见2.3</a>），让我们有了一些可利用的先验信息， 缓解信用分配问题。但仍然不是从根源解决Reverse-Process RL信用分配的根本局限。并且， 也不能在所有场景下一味无脑地只训练高噪声，还需要尊重reward model的性质：因为我们优化的是<span class="math">\(R(x_0)\)</span>， 而timestep t 能告诉我们的是<span class="math">\(x_0\)</span>。所以需要分析<span class="math">\(R(x_0)\)</span>会响应<span class="math">\(x_0\)</span>的哪些成分。我们的经验是：高噪声区域很大程度上决定了<span class="math">\(x_0\)</span>欧氏空间的大体位置， 这个信息几乎一定是会引起reward model的高度响应的，所以Flow-GRPO-Fast思路几乎可以快速提升reward到一定水平。 但部分Reward Model 对<span class="math">\(x_0\)</span> 欧氏空间位置的细小变化仍然敏感，所以在这种情况下适当加入中低噪声的action训练， 对提高reward上限有帮助。</p>
 </details>
 
 <details class="derivation">
@@ -453,7 +434,7 @@ f_{i,k}&=A_i\delta_k b_{t_k}\xi_{i,k}\times
 
 <h2 id="zh-forward" data-section-key="forward">3. 理解 Forward Process RL</h2>
 
-<p>如果说Reverse RL是“RL派”， 那Forward RL 更像“Diffusion派”。这一节，我们以 <a href="https://arxiv.org/abs/2509.16117">DiffusionNFT</a> 为例，看看 Forward Process RL 是怎么学的，又为什么会失败。我们先把看似复杂的目标还原成一个朴素的想法，再看双分支、reward centering 和 EMA 这三个令人费解的设计分别想解决什么问题。最后，以 <a href="https://arxiv.org/abs/2610.12572">DiffusionART</a> 为例，看看有哪些办法可以克服这些局限。</p>
+<p>如果说 Reverse RL 是“RL派”，那 Forward RL 更像“Diffusion派”，更贴近 Diffusion 的本质。这一节，我们以 <a href="https://arxiv.org/abs/2509.16117">DiffusionNFT</a> 为例，看看 Forward Process RL 是怎么学的，又为什么会失败。我们先把看似复杂的目标还原成一个朴素的想法，再看双分支、reward centering 和 EMA 这三个令人费解的设计分别想解决什么问题。最后，以 <a href="https://arxiv.org/abs/2610.12572">DiffusionART</a> 为例，看看有哪些办法可以克服这些局限。</p>
 
 <p>这套从 endpoint 出发、重新加噪、再用 reward 指导回归分析forward RL的思路，也适用于 <a href="https://arxiv.org/abs/2605.26013">AdvantageFlow</a>、<a href="https://arxiv.org/abs/2606.30376">FlowAWR</a>、<a href="https://arxiv.org/abs/2609.33444">DiffusionRFT</a> 和 <a href="https://arxiv.org/abs/2605.10759">RAM</a> 等forward RL后续工作。</p>
 
@@ -538,8 +519,6 @@ Q_+(x_0\mid s)&=\frac{R(x_0,c)\,Q_{\rm old}(x_0\mid s)}{\mathbb E_{Q_{\rm old}(\
 \]
 </div>
 
-<p>按 reward 给训练样本加权并不是 NFT 才有的想法。早期，<a href="https://arxiv.org/abs/2302.12192">Lee 等人</a>就用 reward 加权似然来微调文生图模型；<a href="https://arxiv.org/abs/2305.13301">DDPO</a> 也把这条路线作为 reward-weighted regression（RWR）基线来比较。</p>
-
 <p><strong>DiffusionNFT 实际优化的是什么？</strong> 相比这个最基本的 reward 加权 MSE，DiffusionNFT 做了三处改动：</p>
 <ol>
 <li>不直接使用 raw reward，而是把每个 prompt 组内的奖励映射成以 0.5 为中心的 goodness <span class="math">\(r\in[0,1]\)</span>。</li>
@@ -576,8 +555,8 @@ v_-&=v_{\rm old}-\beta(v_\theta-v_{\rm old}),\\
 
 <h3 id="zh-nft-demystifying">3.2 理解这三个设计</h3>
 
-<p><strong>端点回归里隐藏的一股力。</strong> 我们先看 on-policy 的情形，也就是 <span class="math">\(v_\theta=v_{\rm old}\)</span>。回到最基本的回归目标，做一个简单的实验：把所有奖励权重都设成 1。此时 <span class="math">\(p_+\)</span> 就是 <span class="math">\(p_{\rm old}\)</span>。模型用自己的样本训练自己，没有哪张图比另一张图更值得学习。模型应该保持不变吗？</p>
-<p>不一定。<a href="#zh-clean-self-reflow">图 7A</a> 里，reward 反而崩了。</p>
+<p><strong>端点回归里隐藏的一股力。</strong> 我们先看 on-policy 的情形，也就是 <span class="math">\(v_\theta=v_{\rm old}\)</span>。回到<a href="#zh-detail-8">§3.1 里的 Endpoint Regression</a>，从最基本的回归目标出发，做一个简单的实验：把所有奖励权重都设成 1。此时 <span class="math">\(p_+\)</span> 就是 <span class="math">\(p_{\rm old}\)</span>。模型用自己的样本训练自己，没有 endpoint 之间的学习信号（这个实验等价于一次 on-policy、少样本的 self-reflow）。模型应该保持不变吗？</p>
+<p>不。<a href="#zh-clean-self-reflow">图 7A</a> 里，reward 直接崩了，模型被打坏。</p>
 <p>终点分布没变，但回归 target 来自一个重新构造的前向过程。采样 <span class="math">\(x_0\sim p_{\rm old}\)</span>，再独立采样噪声 <span class="math">\(\epsilon\)</span>，构造 <span class="math">\(x_t=(1-t)x_0+t\epsilon\)</span>。在 <span class="math">\(s=(x_t,t,c)\)</span> 处，理想的回归 target 是 <span class="math">\(v_f(s)=\mathbb E_{Q_{\rm old}}[u\mid s]\)</span>，其中 <span class="math">\(u=x_0-\epsilon\)</span>。模型实际的反向场 <span class="math">\(v_{\rm old}(s)\)</span> 未必等于这个条件均值。因此，即使没有任何奖励偏好，普通的 Flow Matching 回归仍然提供了一股力：</p>
 
 <div class="math" data-equation="self-reflow" data-paper-equation="19">
@@ -591,14 +570,9 @@ v_-&=v_{\rm old}-\beta(v_\theta-v_{\rm old}),\\
 </div>
 
 <p>这就是 self-reflow：它把反向速度场拉向由直线加噪定义的前向场。</p>
-<blockquote><strong>Insight：端点回归也在要求模型做 self-reflow。</strong> Forward RL 最基本的回归目标里就有一股前向–反向一致性力。微调时样本更少、梯度方差更高，self-reflow request会很危险。即使没有奖励偏好可学，单是这股力也能让 reward 崩溃。</blockquote>
+<blockquote><strong>Insight：端点回归也在要求模型做 self-reflow。</strong> Forward RL 最基本的回归目标里就有一股前向–反向一致性力。与离线 self-reflow 不同，post-train 场景下的 self-reflow 是 on-policy 的，而且每次生成的样本更少，所以梯度方差很高，self-reflow request 会很危险。即使没有奖励偏好可学，单是这股力也能把模型直接打坏。</blockquote>
 
 <figure class="figure-compact insight-plot figure-wide" id="zh-clean-self-reflow" data-figure="insight-fig5" data-paper-figure="5"><img src="/assets/blog/diffusion-rl/insight-1215-fig5.png" width="2340" height="660" alt="无奖励偏好的回归实验、前向与反向场不一致、恢复力" loading="lazy"><figcaption>图 7　A：只保留一致性力，train OCR 在五次更新内从 0.125 降到接近零。B：回归从实际反向场出发，而非理想前向场，所以两支都包含一致性力。C：模型偏离冻结的 old 输出后，出现了恢复分量。箭头表示下降方向。</figcaption></figure>
-
-<details class="derivation paper-note">
-<summary>如果 rollout 开了 CFG，参照速度该用哪一个？</summary>
-<p><a href="https://arxiv.org/abs/2610.15856">GuidanceNFT</a> 研究了一个具体例子：用 CFG 生成样本后，NFT 用作参照的速度与这批样本所对应的速度场可能不匹配。它用在线 Flow Matching 估计与这批样本匹配的参照速度。</p>
-</details>
 
 <h4 id="zh-detail-9">3.2.1 为什么引入负分支？</h4>
 
@@ -676,7 +650,7 @@ r_i=\boxed{0.5}+\frac12\operatorname{clip}\!\left(\frac{R_i-\bar R_c}{Z_c},-1,1\
 \]
 </div>
 
-<p><a href="#zh-nft-center-figure">图 6A</a> 里，中心从 0.5 改到 0.45 或 0.55，reward 都崩了。<a href="#zh-center-table">表 1</a> 的对照更进一步：只挪 0.01，结果也会完全不同。为什么偏偏是 0.5？</p>
+<blockquote class="observation"><strong>Observation：</strong><a href="#zh-nft-center-figure">图 6A</a> 里，中心从 0.5 改到 0.45 或 0.55，reward 都崩了。<a href="#zh-center-table">表 1</a> 的对照更进一步：只挪 0.01，reward 也会崩。为什么 reward 的中心必须是 0.5？</blockquote>
 
 <figure id="zh-center-table" class="figure-compact figure-small" data-figure="insight_center_table"><div class="force-table-scroll"><table class="force-table paper-center-table">
 <thead><tr><th>Goodness 中心</th><th>0.49</th><th>0.50</th><th>0.51</th></tr></thead>
@@ -685,7 +659,7 @@ r_i=\boxed{0.5}+\frac12\operatorname{clip}\!\left(\frac{R_i-\bar R_c}{Z_c},-1,1\
 </table></div><figcaption>表 1　同一 SD3.5-Medium 训练配置，只改变 goodness 的中心。用 1,018 条 held-out prompt、40 步生成评测 OCR。</figcaption></figure>
 
 <p>将中心移动 <span class="math">\(\delta\)</span>，只要没有额外截断，<span class="math">\(C_{ru}\)</span> 不变，一致性力的系数却从 <span class="math">\(2q-1\)</span> 变成了 <span class="math">\(2q-1+2\delta\)</span>。也就是说，<strong>没有多得到一点 reward covariance，却多了一股 <span class="math">\(2\delta\Delta_{\rm fwd}\)</span> 的力</strong>。这个实验进一步揭示了这股力的危险性。</p>
-<blockquote><strong>Insight：双分支可以部分抵消 self-reflow request（consistency force）。</strong> 样本 <span class="math">\(i\)</span> 的一致性力系数是 <span class="math">\(2r_i-1\)</span>。组内 goodness 的均值为 0.5 时，<span class="math">\(\sum_i(2r_i-1)=0\)</span>。但系数相加为零，不代表梯度向量相加也为零，会留下仍然很危险的residual。因此，我们还需要另一种机制来稳定训练。</blockquote>
+<blockquote><strong>Insight：双分支可以部分抵消 self-reflow request（consistency force）。</strong> 样本 <span class="math">\(i\)</span> 的一致性力系数是 <span class="math">\(2r_i-1\)</span>。组内 goodness 的均值为 0.5 时，<span class="math">\(\sum_i(2r_i-1)=0\)</span>。但系数相加为零，不代表梯度向量相加也为零，会留下仍然很危险的 residual（也就是说，一致性力系数和为 0，是它们梯度抵消的必要条件，但远远不是充分条件！）。因此，我们还需要另一种机制来稳定训练。</blockquote>
 
 <h4 id="zh-nft-restoration-role">3.2.3 为什么要让 old policy 滞后于 current？</h4>
 
@@ -774,7 +748,7 @@ f&=2\beta w(u-v_f)+2\beta w(v_f-v_{\rm old})+2\beta^2(v_{\rm old}-v_\theta)\\
 </details>
 
 <p><strong>力的分解是理解NFT和forward-process RL的精髓：</strong>前两项就是刚才分析的 reward guidance 和有害的一致性力。新出现的第三项是<strong>恢复力</strong>：<span class="math">\(2\beta^2(v_{\rm old}-v_\theta)\)</span> 永远指向 old。和一致性力不同，它的系数不会随 reward 改变符号。只要 old policy 的 reward 还没崩溃，就可以把它看成一股“安全的力”，通过<a href="#zh-detail-2">力和梯度的竞争</a>压制危险的一致性力。</p>
-<p>纯 on-policy NFT 每轮只更新一次，更新前 <span class="math">\(v_\theta=v_{\rm old}\)</span>，恢复力为零。EMA 则跨 rollout 保留了一个滞后的参照。<strong>EMA 本身不是一股力，它让 loss 里的恢复项持续起作用。</strong> 而且，起作用的是 loss 中的 old anchor，不是 old 生成的数据。<a href="#zh-nft-center-figure">图 6C</a> 保留了 old 生成的样本，只改了 loss 中的参照，就把这两件事区分开了。</p>
+<p>纯 on-policy NFT 每轮只更新一次，更新前 <span class="math">\(v_\theta=v_{\rm old}\)</span>，恢复力为零。EMA 则跨 rollout 保留了一个滞后的参照。<strong>EMA 本身不是一股力，它让 loss 里的恢复项持续起作用。</strong> 而且，起作用的是 loss 中的 old anchor，不是 old 生成的数据。<a href="#zh-nft-center-figure">图 6C</a> 保留了 old 生成的样本，只改了 loss 中的 old policy anchor，reward 仍然崩溃，证明了这件事。</p>
 <blockquote id="zh-detail-10"><strong>Insight：恢复力是 Diffusion RL 中 on-policy 与 off-policy 策略的本质区别。</strong> 对采用正 MSE 接口的这类算法，off-policy 更新会激活指向 old policy 的恢复梯度。区别不只在于样本来自哪里，还在于 loss 会不会抵抗模型自身的移动。在 DiffusionNFT 中，恢复梯度与残余的一致性力梯度竞争，从而稳定训练。</blockquote>
 <p><strong>讨论 1：不同的 off-policy 策略。</strong> 复用同一批 rollout 数据做多次更新，也能产生 off-policy 条件。第一次更新让 current 离开冻结的 old，后续更新因此有了恢复力（<a href="#zh-clean-self-reflow">图 7C</a>）。EMA 只是保留参照的一种方式。</p>
 <p><strong>讨论 2：Flow-GRPO 后续的更新也会把模型拉回 old 吗？</strong> 最初相同的推力，可以来自负 MSE（Flow-GRPO），也可以来自朝镜像 target 回归的正 MSE（NFT）。模型一旦移动，前者的偏移项会抵抗恢复力，后者的却会加强恢复力！即使on-policy时刻的梯度相同，MSE 接口的选择也能改变 off-policy 更新的行为（<a href="#zh-nft-mirror-geometry">补图 1</a>）。</p>
@@ -797,7 +771,7 @@ f_{\rm repel}&=-2e+2d.
 <p>Flow-GRPO 使用 signed MSE，偏移项随权重变号。正负样本大致平衡时，恢复和反恢复可能在跨样本聚合时大量抵消。NFT 和 ART 用的则是正 MSE。</p>
 </details>
 
-<p><strong>总结一下，到现在forward-process RL有哪些问题没有解决？</strong></p>
+<p id="zh-nft-open-questions"><strong>总结一下，到现在forward-process RL有哪些问题没有解决？</strong></p>
 <ol><li>隐含的前向–反向一致性力，单独就能让 reward 崩溃。</li><li>双分支和 reward centering 帮助它在跨样本聚合时部分抵消，却不能保证在每个 state 上抵消干净。如果能估计出重要性采样的q(s)，则可以通过显式的对两个分支的weighting来per-state消除一致性力，但q(s)很难scalable地估计。</li><li>NFT 依靠恢复力抵抗残余的一致性力。太弱，可能压不住危险梯度；太强，又可能压住提升 reward 的梯度，减慢学习。</li><li>用 EMA 时，我们得手动调节这个平衡，让危险梯度出现时能被压住。这限制了算法的可扩展性。</li></ol>
 
 <blockquote class="paper-research"><strong>Valuable Research Direction</strong>
@@ -807,7 +781,7 @@ f_{\rm repel}&=-2e+2d.
 
 <h3 id="zh-art-longrun">3.3 理解 DiffusionART：如何解决传统 Forward RL 的局限？</h3>
 
-<p><strong>简单介绍一下 <a href="https://arxiv.org/abs/2610.12572">DiffusionART</a>。</strong> 在每个 prompt 组内，计算 reward 与 endpoint 的协方差，归一化到单位 RMS，得到一份共享的 guidance。把它加到 rollout 时缓存并冻结的速度上，得到 <span class="math">\(v_{\rm tgt}^{\rm ART}(s)=v_{\rm old}(s)+G(c)\)</span>。将同一批 rollout 样本分成两个不重叠的 minibatch，在反向轨迹的 state 上，用冻结的 target 更新两次，从而产生恢复力。</p>
+<p><strong>简单介绍一下 <a href="https://arxiv.org/abs/2610.12572">DiffusionART</a>。</strong> 在每个 prompt 组内，计算 reward 与 endpoint 的协方差，归一化到单位 RMS，得到一份共享的 guidance。把它加到 rollout 时缓存并冻结的速度上，得到 <span class="math">\(v_{\rm tgt}^{\rm ART}(s)=v_{\rm old}(s)+G(c)\)</span>。将同一批 rollout 样本分成两个不重叠的 minibatch，在反向轨迹的 state 上，用冻结的 target 更新两次，从而产生恢复力。<strong>为什么说它是 Mixed Forward-Reverse RL（混合前向–反向 RL）？因为它的 reward guidance 启发自<a href="#eq-zh-nft-mean-forces">端点回归中的 covariance guidance</a>，而它的更新实际作用在反向过程真实访问到的 state 上，避免了训练状态和推理状态的不一致。</strong></p>
 <p>相比 DiffusionNFT，ART 主要改了两件事：一是 guidance 的形式，特别是它的方向；二是恢复力的形式。</p>
 <h4 id="zh-nft-art-dynamics">3.3.1 Guidance：on-policy NFT 在哪一层失稳？</h4>
 <p><a href="#zh-clean-self-reflow">图 7A</a> 的恒定权重实验告诉我们，一致性力本身就可能让 reward 崩溃。回到<a href="#zh-detail-1">三量两率心智模型</a>，我们来探索更微观的机制：崩溃是因为梯度spike，那on-policy NFT 的梯度spike出现在哪一层？</p>
@@ -830,7 +804,7 @@ f_{\rm repel}&=-2e+2d.
 
 <figure class="figure-compact insight-plot figure-wide" id="zh-art-restoration-longrun" data-figure="insight-fig7" data-paper-figure="7"><img src="/assets/blog/diffusion-rl/insight-1215-fig7.png" width="2340" height="550" alt="ART 第二次更新中 guidance 与 restoration 的响应率、保留率及聚合梯度模长比" loading="lazy"><figcaption>图 9　ART 的恢复力能跟上 guidance 吗？每轮第二次更新，在同一批诊断 state 上比较两股力。左、中是单样本响应率和聚合保留率。右图比值大于 1 表示进入 Adam 前，恢复力的聚合梯度模长更大。</figcaption></figure>
 
-<p><strong>为什么 guidance 变得敏感时，恢复力也能保持高响应？</strong> Guidance 要求模型做出一次变化，而恢复力要撤销的，恰好是模型刚刚做过的变化。对第二次更新中的一个 state，记速度对参数的 Jacobian 为 <span class="math">\(J_i\)</span>。第一次参数更新 <span class="math">\(\Delta\theta\)</span> 造成的速度变化及其恢复梯度为：</p>
+<p><strong><a href="#zh-art-restoration-longrun">图 9a</a> 展示了 ART 恢复力的 adaptivity。为什么 guidance 变得敏感时，恢复力也能保持高响应？</strong> Guidance 要求模型做出一次变化，而恢复力要撤销的，恰好是模型刚刚做过的变化。对第二次更新中的一个 state，记速度对参数的 Jacobian 为 <span class="math">\(J_i\)</span>。第一次参数更新 <span class="math">\(\Delta\theta\)</span> 造成的速度变化及其恢复梯度为：</p>
 <div class="math">\[
 d_i\approx J_i\Delta\theta,\qquad
 -J_i^\top d_i\approx-J_i^\top J_i\Delta\theta.
@@ -840,11 +814,11 @@ d_i\approx J_i\Delta\theta,\qquad
 
 <h4 id="zh-nft-art-tradeoff">3.3.3 比较 NFT 和 ART 的优劣，以及它们的适用场景</h4>
 
-<p><strong>ART 的局限。</strong> 它用同一个 prompt 下所有 endpoint 估计出的协方差（global），近似给定每个 <span class="math">\(x_t\)</span> 的条件协方差（conditional）。两者的差距就是 <strong>Global–Conditional Covariance Gap</strong>。</p>
+<p><strong>ART 的局限。</strong> 它用同一个 prompt 下所有 endpoint 估计出的协方差（global），近似给定每个 <span class="math">\(x_t\)</span> 的条件协方差（conditional）。两者的差距就是 <strong>Global–Conditional Covariance Gap</strong>。这个 bias 很容易用 adaptive restoration 完全控制，但仍然会挤占 reward-improving 梯度在总梯度中的一部分份额。</p>
 
-<p><strong>NFT 则相反。</strong> 回看<a href="#eq-zh-nft-mean-forces">双分支的分解</a>，NFT 保留了每个 state 自己的 reward covariance，却也引入了另一项偏差：重新加噪定义的理想速度 <span class="math">\(v_f(s)\)</span> 和模型实际去噪的速度 <span class="math">\(v_{\rm old}(s)\)</span> 未必相同（<strong>Forward–Reverse Consistency Gap</strong>）。如果两者完全一致，NFT 的 guidance 就没有这项偏差。差距越大，NFT 的一致性力就越可能打坏模型已有的能力。</p>
+<p><strong>NFT 则相反。</strong> 回看<a href="#eq-zh-nft-mean-forces">双分支的分解</a>，NFT 保留了每个 state 自己的 reward covariance，却也引入了另一项偏差：重新加噪定义的理想速度 <span class="math">\(v_f(s)\)</span> 和模型实际去噪的速度 <span class="math">\(v_{\rm old}(s)\)</span> 在 post-train 场景下往往不相同（<strong>Forward–Reverse Consistency Gap</strong>）。如果两者完全一致，NFT 的 guidance 就没有这项偏差。差距越大，NFT 的一致性力就越可能打坏模型已有的能力。</p>
 
-<p id="zh-few-step"><strong>为什么少步蒸馏后，我们更倾向于用 ART？</strong> <a href="https://arxiv.org/abs/2202.00512">少步蒸馏</a>希望模型一步走到原来多步才能到达的位置。走好这个大步，并不要求模型沿着独立重新加噪所定义的速度场走。</p>
+<p id="zh-few-step"><strong>为什么少步蒸馏后，我们更倾向于用 ART？</strong> <a href="https://arxiv.org/abs/2202.00512">少步蒸馏</a>希望模型一步走到原来多步才能到达的位置。<em>少步蒸馏要求的模型行为天然和前向一致性相悖</em>。一个直观的例子：从纯噪声只走一步，在前向一致性下，所有 initial noise（seed）都会落到同一个 endpoint（即 endpoint 分布的均值）。但在少步蒸馏下，不同 seed 应该还原出完整的 endpoint 分布。</p>
 
 <details class="derivation paper-note" id="zh-one-step-euler">
 <summary>从纯噪声只走一步，为什么每个 seed 都会落在同一个点？</summary>
@@ -861,14 +835,16 @@ v_{\rm fwd}^{\rm old}(\epsilon,1,c)
 <p>走一个完整的 Euler 步，每个 seed 都落到同一个条件均值（见 <a href="https://arxiv.org/abs/2410.12557">Frans 等人的图 2</a>）。能生成不同样本的一步模型，必须学到依赖 seed 的位移 <span class="math">\(T(\epsilon,c)-\epsilon\)</span>，其中 <span class="math">\(T(\epsilon,c)\)</span> 是分配给这个 seed 的终点。</p>
 </details>
 
-<p>我们观察到，蒸馏后直接做 NFT，有时会破坏模型的少步生成能力。<a href="https://arxiv.org/html/2607.15273v1">Huang 等人（MeanFlowNFT，图 4）</a>也观察到，直接对几种少步模型应用 NFT，训练很快就崩了。我们认为有两种可能的干扰：</p>
+<p>我们观察到，蒸馏后直接做 NFT，常常会破坏模型的少步生成能力。<a href="https://arxiv.org/html/2607.15273v1">Huang 等人（MeanFlowNFT，图 4）</a>也观察到，直接对几种少步模型应用 NFT，训练很快就崩了。我们认为有两种可能的干扰：</p>
 <ol>
-<li><strong>状态分布训推不一致。</strong> NFT 给 endpoint 重新加噪得到的 <span class="math">\(x_t\)</span>，不是reverse 过程在同一时刻常见的 state。训练与推理的 state 分布会不一致。</li>
+<li id="zh-state-mismatch"><strong>状态分布训推不一致。</strong> NFT 给 endpoint 重新加噪得到的 <span class="math">\(x_t\)</span>，不是reverse 过程在同一时刻常见的 state。训练与推理的 state 分布会不一致。</li>
 <li><strong>一致性力干扰。</strong> 即使在同一个state上，残余的一致性力也会把模型的速度推离已经学好的大步转移所需的方向。</li>
 </ol>
 <p>ART 直接在少步 rollout 实际经过的 state 上训练，以学生模型自己的 <span class="math">\(v_{\rm old}\)</span> 为起点加上 reward guidance。它既不需要重新加噪来构造训练 state，也没有要求模型回到前向一致的那股力，因而避开了这两种干扰。</p>
 
-<blockquote><strong>如何选？</strong> 如果模型已经接近前向一致，调好参数的 NFT 可能提供更贴合各个 state、偏差更小的 guidance。反过来，模型越偏离前向一致性，NFT 的一致性力就越可能干扰模型已经学好的去噪方式，ART 的优势也就越明显。</blockquote>
+<blockquote><strong>ART 和 NFT 的权衡。</strong> 如果模型已经接近前向一致，调好参数的 NFT 可能提供更贴合各个 state、bias 更小的 guidance。反过来，模型越偏离前向一致性，NFT 的一致性力就越可能干扰模型已经学好的去噪方式，ART 的优势也就越明显。<a href="#zh-bias-tradeoff">图 10</a> 从概念上直观地展示了这一权衡。</blockquote>
+
+<figure id="zh-bias-tradeoff" data-figure="bias_tradeoff" class="figure-compact figure-small insight-plot"><img src="/assets/blog/diffusion-rl/nft_art_bias_tradeoff.png" width="1860" height="930" loading="lazy" alt="概念示意：NFT 的一致性偏差从零开始，随模型偏离前向一致性而上升；ART 的全局与条件协方差之差画作一条较低的水平线。"><figcaption>图 10　NFT 与 ART 的 guidance 偏差（概念示意）。横轴是模型偏离前向一致性的程度。为看清这一项的影响，图中固定了 ART 的全局与条件协方差之差。</figcaption></figure>
 
 <h3 id="zh-art-flash">3.4 进一步提高效率：DiffusionART-Flash</h3>
 
@@ -895,9 +871,9 @@ v_{\rm fwd}^{\rm old}(\epsilon,1,c)
 <p><span class="math">\(G(c)\)</span> 的定义以及 <span class="math">\(w(s_t)\)</span> 中的时步权重和 mask，见 <a href="https://arxiv.org/abs/2610.12572">DiffusionART 原文</a>。</p>
 </div>
 
-<p>回忆<a href="#zh-gate-transfer">图 4 的 LoRA gate 实验</a>，参数共享可以让没训练过的时步也受益。在 <a href="https://arxiv.org/abs/2412.03603">HunyuanVideo</a>（13B）上，Flash 每次更新只处理原来 <strong>1/8</strong> 的样本–时步对（2 步而非 16 步），训练 VQ 和 MQ 的变化曲线却和完整 ART 相近（<a href="#zh-hunyuan-art-flash">图 10</a>）。</p>
+<p>回忆<a href="#zh-gate-transfer">图 4 的 LoRA gate 实验</a>，参数共享可以让没训练过的时步也受益。在 <a href="https://arxiv.org/abs/2412.03603">HunyuanVideo</a>（13B）上，Flash 每次更新只处理原来 <strong>1/8</strong> 的样本–时步对（2 步而非 16 步），训练 VQ 和 MQ 的变化曲线却和完整 ART 相近（<a href="#zh-hunyuan-art-flash">图 11</a>）。</p>
 
-<figure class="figure-compact insight-plot figure-small" id="zh-hunyuan-art-flash" data-figure="hunyuan_art_flash_comparison" data-paper-figure="8"><img src="/assets/blog/diffusion-rl/insight-1215-fig8.png" width="2340" height="660" alt="HunyuanVideo 上完整 ART 和 Flash 的 VQ、MQ 训练曲线" loading="lazy"><figcaption>图 10　只训练两个高噪声位置与训练全部 16 步的对比。左为视觉质量、右为运动质量，两个 reward 等权。两种方法都生成完整轨迹，横轴为训练 step。</figcaption></figure>
+<figure class="figure-compact insight-plot figure-small" id="zh-hunyuan-art-flash" data-figure="hunyuan_art_flash_comparison" data-paper-figure="8"><img src="/assets/blog/diffusion-rl/insight-1215-fig8.png" width="2340" height="660" alt="HunyuanVideo 上完整 ART 和 Flash 的 VQ、MQ 训练曲线" loading="lazy"><figcaption>图 11　只训练两个高噪声位置与训练全部 16 步的对比。左为视觉质量、右为运动质量，两个 reward 等权。两种方法都生成完整轨迹，横轴为训练 step。</figcaption></figure>
 
 <div hidden="hidden" data-box-start="flash"></div>
 
@@ -944,9 +920,9 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 <blockquote id="zh-detail-11"><strong>Insight：什么时候一股力的强弱才重要？</strong> 回到我们的心智模型，贯穿全文的是两个问题：每股力有多强？它们如何竞争？正如<a href="#zh-detail-2">讨论相对尺度时</a>看到的，当一股力和另一股力发生竞争时，它的强弱才格外重要。下面看两个实际的例子。</blockquote>
 
 <h3 id="zh-force-competition-role">4.1 如何调节 DiffusionNFT 的 β？</h3>
-<p>在 DiffusionNFT 中，<span class="math">\(\beta\)</span> 控制 guidance 的尺度。看一个令人费解的实验：关掉 EMA，这样只有在第二次更新时才会产生恢复力。我们分别在每轮更新一次和两次的情况下改变 <span class="math">\(\beta\)</span>。只更新一次，reward 上升速度几乎没变。更新两次，差别就很大了：<span class="math">\(\beta=0.1\)</span> 比 <span class="math">\(\beta=1\)</span> 学得快得多，但也更不稳定（<a href="#zh-force-competition">图 11A</a>）。</p>
+<p>在 DiffusionNFT 中，<span class="math">\(\beta\)</span> 控制 guidance 的尺度。看一个令人费解的实验：关掉 EMA，这样只有在第二次更新时才会产生恢复力。我们分别在每轮更新一次和两次的情况下改变 <span class="math">\(\beta\)</span>。只更新一次，reward 上升速度几乎没变。更新两次，差别就很大了：<span class="math">\(\beta=0.1\)</span> 比 <span class="math">\(\beta=1\)</span> 学得快得多，但也更不稳定（<a href="#zh-force-competition">图 12A</a>）。</p>
 
-<figure class="figure-compact insight-plot figure-wide" id="zh-force-competition" data-figure="force_competition" data-paper-figure="9"><img src="/assets/blog/diffusion-rl/insight-1215-fig9.png" width="2340" height="750" alt="第一次更新的位移相近，第二次更新的梯度竞争不同" loading="lazy"><figcaption>图 11　A：每轮一次更新（实线）和两次不重叠更新（虚线）的 train OCR，横轴为 optimizer step。B：第一次更新后速度变化的 MSE，以及第二次更新时恢复梯度与 guidance 梯度的模长比。</figcaption></figure>
+<figure class="figure-compact insight-plot figure-wide" id="zh-force-competition" data-figure="force_competition" data-paper-figure="9"><img src="/assets/blog/diffusion-rl/insight-1215-fig9.png" width="2340" height="750" alt="第一次更新的位移相近，第二次更新的梯度竞争不同" loading="lazy"><figcaption>图 12　A：每轮一次更新（实线）和两次不重叠更新（虚线）的 train OCR，横轴为 optimizer step。B：第一次更新后速度变化的 MSE，以及第二次更新时恢复梯度与 guidance 梯度的模长比。</figcaption></figure>
 
 <p><strong>为什么多更新一次，β 的作用就变了？</strong> 把<a href="#eq-zh-nft-three-force">三股力的分解</a>同除以 <span class="math">\(2\beta^2\)</span>：</p>
 
@@ -958,7 +934,7 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 \]
 </div>
 
-<p><strong>第一次更新，</strong><span class="math">\(v_\theta=v_{\rm old}\)</span>，没有恢复力。只有 guidance 时，改变它的尺度只是改变整体梯度尺度，而 <a href="https://arxiv.org/abs/1412.6980">Adam</a> 对此近似不敏感。两组实验中模型移动的幅度几乎一样：<span class="math">\(\beta=1\)</span> 和 <span class="math">\(0.1\)</span> 时，速度变化的 MSE 分别为 <strong>0.002318 和 0.002311</strong>（<a href="#zh-force-competition">图 11B</a>）。</p>
+<p><strong>第一次更新，</strong><span class="math">\(v_\theta=v_{\rm old}\)</span>，没有恢复力。只有 guidance 时，改变它的尺度只是改变整体梯度尺度，而 <a href="https://arxiv.org/abs/1412.6980">Adam</a> 对此近似不敏感。两组实验中模型移动的幅度几乎一样：<span class="math">\(\beta=1\)</span> 和 <span class="math">\(0.1\)</span> 时，速度变化的 MSE 分别为 <strong>0.002318 和 0.002311</strong>（<a href="#zh-force-competition">图 12B</a>）。</p>
 <p><strong>第二次更新，</strong>guidance 和恢复力开始竞争。这时 <span class="math">\(\beta\)</span> 决定两者的相对尺度。把 <span class="math">\(\beta\)</span> 从 1 降到 0.1，恢复相对 guidance 的系数缩小到十分之一。测到的梯度模长比也从 <strong>4.85 降到 0.78</strong>。换句话说，<span class="math">\(\beta=1\)</span> 时恢复力更强，<span class="math">\(\beta=0.1\)</span> 时 guidance 更强。这就解释了两次更新时，为什么不同的 <span class="math">\(\beta\)</span> 会带来学习效率和稳定性的差异（见<a href="#zh-nft-anchor-figure">补图 3</a>）。</p>
 
 <details class="derivation paper-note" id="zh-restoration-case">
@@ -1011,7 +987,7 @@ R_{\rm audio}&=0.5\,\mathrm{AudioBox}+\mathrm{CLAP}+\mathrm{DeSync}+0.5\,\mathrm
 <p>同样的直觉也适用于 reference MSE，只是它拉回的是固定的参考模型，不是最近的 old policy。连续空间中，不同方向对参数的敏感程度可以相差很大，给 Flow-GRPO 调好的系数未必适合 NFT 或 ART。</p>
 </details>
 
-<p><strong>那么，要把 reference 和 policy 梯度调到同一个量级，系数要多大？</strong> 这里直接用模型输出的 MSE 作为 reference 正则（即这里说的“KL”）。用<a href="#zh-three-layer-probe">表 2</a> 中同一份 reference 梯度来算：</p>
+<p id="zh-kl-match"><strong>那么，要把 reference 和 policy 梯度调到同一个量级，系数要多大？</strong> 这里直接用模型输出的 MSE 作为 reference 正则（即这里说的“KL”）。用<a href="#zh-three-layer-probe">表 2</a> 中同一份 reference 梯度来算：</p>
 <div class="math">\[
 \lambda_{\rm match}=\frac{A_{\rm guidance}}{A_{\rm ref}}
 =\begin{cases}
